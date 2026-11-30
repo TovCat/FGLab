@@ -1,0 +1,448 @@
+{
+  "source": "FGLab-Theory-Guide-Final(1).docx",
+  "protocols": [
+    {
+      "domain": "Предварительная структура",
+      "candidate": "Native-GFN2-xTB",
+      "condition": "Быстрая подготовка при проверенном состоянии и сохранении топологии",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "deferred_native_contract"
+    },
+    {
+      "domain": "Ранжирование большого ансамбля",
+      "candidate": "B97-3c",
+      "condition": "Уточнить разнообразное подмножество и сохранить риск пропущенных минимумов",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "deferred_ensemble_search"
+    },
+    {
+      "domain": "Обычная геометрия",
+      "candidate": "R2SCAN-3C",
+      "condition": "Проверить сходимость и значимые торсионы; сохранять фиксированную модель",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_molecule_wizard"
+    },
+    {
+      "domain": "Относительная энергия",
+      "candidate": "WB97X-3C",
+      "condition": "Условное уточнение целой композитной моделью с проверкой применимости",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "deferred_fixed_identity"
+    },
+    {
+      "domain": "Энергетический baseline",
+      "candidate": "PBE0-D3BJ/def2-TZVP",
+      "condition": "Небольшое число сопоставимых single points; для требующих diffuse случаев отдельный вариант",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "advisory_electronic_baseline"
+    },
+    {
+      "domain": "Диполь и плотность",
+      "candidate": "PBE0/ma-def2-TZVP",
+      "condition": "Сохранить origin и тип плотности; не запускать VPT2 автоматически",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_charges_dipole"
+    },
+    {
+      "domain": "Статический α",
+      "candidate": "PBE0/def2-TZVPD",
+      "condition": "Проверить basis sensitivity на представителях; вернуть полный tensor",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_static_response"
+    },
+    {
+      "domain": "Динамический α",
+      "candidate": "PBE0/def2-TZVPD",
+      "condition": "Только заданные частоты и режим response; проверить близость резонанса",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "deferred_frequency_dependent_response"
+    },
+    {
+      "domain": "Статический β",
+      "candidate": "PBE0/def2-TZVPD",
+      "condition": "Опциональная SCF операция после проверки конвенций; не подменяет dynamic β",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "deferred_nonlinear_response"
+    },
+    {
+      "domain": "Гармонический ИК",
+      "candidate": "R2SCAN-3C Opt и Freq",
+      "condition": "Stationarity на одной поверхности, отдельная калибровка частот и интенсивностей",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_same_surface"
+    },
+    {
+      "domain": "Нерезонансный Raman",
+      "candidate": "PBE0-D3BJ/def2-TZVP Opt и Freq с polar",
+      "condition": "Проверить аналитический путь и вспомогательный базис, затем laser conversion",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "existing_option_not_separate_auto_protocol"
+    },
+    {
+      "domain": "VCD",
+      "candidate": "B3LYP-D3BJ/def2-TZVP Opt и AnFreq",
+      "condition": "Стереохимия, ансамбль, магнитный response и фиксированные origins",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "deferred_vcd_operator"
+    },
+    {
+      "domain": "NMR shielding",
+      "candidate": "PBE0/pcSseg-1",
+      "condition": "Обычный ¹H/¹³C baseline с reference; pcSseg-2 выборочно",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_shielding"
+    },
+    {
+      "domain": "NMR J",
+      "candidate": "PBE0/pcJ-1",
+      "condition": "Предварительный baseline выбранных пар; pcJ-2 выборочно для чувствительных случаев",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_separate_j_level"
+    },
+    {
+      "domain": "HFC",
+      "candidate": "B3LYP/pcH-2",
+      "condition": "Условный специализированный кандидат с проверкой элементов и target nuclei",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "deferred_pcH2_use_EPR_II_III_with_domain_gate"
+    },
+    {
+      "domain": "Валентное возбуждение",
+      "candidate": "PBE0/def2-TZVP",
+      "condition": "Full TDDFT и TDA различаются; выбор по состоянию и stability",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_closed_shell_valence"
+    },
+    {
+      "domain": "CT или Rydberg",
+      "candidate": "CAM-B3LYP/ma-def2-TZVP",
+      "condition": "Предварительный путь с NTO и проверкой протяженности; не универсальная CT emission модель",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_structural_CT_screen_Rydberg_requires_user_evidence"
+    },
+    {
+      "domain": "Вертикальные IP и EA",
+      "candidate": "PBE0-D3BJ/ma-def2-TZVP",
+      "condition": "Согласованный ΔSCF, допустимые ионные spins, проверка связанности аниона",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_delta_scf"
+    },
+    {
+      "domain": "Внутренний λ",
+      "candidate": "PBE0-D3BJ/ma-def2-SVP",
+      "condition": "Экономичный цикл-кандидат; для полярных и мягких систем проверить минимумы и TZ",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "integrated_charge_cycle"
+    },
+    {
+      "domain": "Димерная энергия",
+      "candidate": "PBE0-D3BJ/def2-TZVP",
+      "condition": "Одна геометрическая конвенция, фрагменты, BSSE; charged/diffuse варианты отдельно",
+      "runtime_verified": false,
+      "status": "review_candidate_from_guide",
+      "integration_0845": "advisory_api_not_replacing_crystal_defaults"
+    }
+  ],
+  "coverage": [
+    {
+      "scenario": "Геометрия жесткой нейтральной органики",
+      "guide_scope": "Основной r²SCAN 3c маршрут",
+      "limit": "Редкие элементы и напряженные связи",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "Конформеры и относительные энергии",
+      "guide_scope": "Дешевый поиск и ограниченное уточнение",
+      "limit": "Ошибки отсева и полнота ансамбля",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Энергии реакций и BDE",
+      "guide_scope": "Условный hybrid маршрут",
+      "limit": "Тип связи радикалы и баланс сред",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "Gibbs и термохимия",
+      "guide_scope": "Electronic energy отделена от thermal correction",
+      "limit": "Мягкие моды и ансамбли раствора",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "Диполь и статическая α",
+      "guide_scope": "Основной property-specific профиль",
+      "limit": "Длинные цепи и близкие состояния",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "Динамическая α",
+      "guide_scope": "Отдельный условный response",
+      "limit": "Резонансы damping и диапазон частот",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "Нелинейный отклик β и γ",
+      "guide_scope": "Экспертный маршрут",
+      "limit": "Реализация производных и размерные эффекты",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "Плотность ESP и заряды",
+      "guide_scope": "Постобработка с контролем сетки",
+      "limit": "Поляризация среды и partition model",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "ИК частоты",
+      "guide_scope": "Основной analytic Hessian",
+      "limit": "Scaling и сильная ангармоничность",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "ИК интенсивности",
+      "guide_scope": "Отдельная проверка response",
+      "limit": "Недостаток широких современных наборов",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "Raman вне резонанса",
+      "guide_scope": "Нативная аналитическая возможность 6 1",
+      "limit": "Сочетания метода среды и базиса",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Resonance Raman",
+      "guide_scope": "Отдельный ESD маршрут",
+      "limit": "Laser dependence и калибровка",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "VCD",
+      "guide_scope": "Условный hybrid маршрут",
+      "limit": "Ансамбли sulfur и димеризация",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "ЯМР H и C",
+      "guide_scope": "Основной профиль и локальная калибровка",
+      "limit": "Среда и перенос fitted shifts",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "Другие ядра и тяжелые соседи",
+      "guide_scope": "Условный либо экспертный",
+      "limit": "Spin orbit и nucleus-specific данные",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "ЯМР J",
+      "guide_scope": "Отдельный basis и геометрическая проверка",
+      "limit": "F пары изотопы и spin-system размер",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "ЭПР HFC",
+      "guide_scope": "Старт для простых органических радикалов",
+      "limit": "Среда колебания металлы и g ZFS",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "UV Vis локальные состояния",
+      "guide_scope": "Основной hybrid TD маршрут",
+      "limit": "State-specific ошибки и TDA",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "CT и Rydberg",
+      "guide_scope": "Условный RSH diffuse маршрут",
+      "limit": "Нет универсального графового детектора",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Эмиссия и 0 0",
+      "guide_scope": "Отдельный state-tracked маршрут",
+      "limit": "Неравновесная среда и root identity",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "TADF MR TADF INVEST",
+      "guide_scope": "Диагностика и экспертный путь",
+      "limit": "Double excitations и multireference",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "ECD",
+      "guide_scope": "Условный отдельный TD",
+      "limit": "Малая специальная выборка",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "Оптическое вращение",
+      "guide_scope": "Исследовательская граница",
+      "limit": "Нативный путь здесь не подтвержден",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "IP EA redox",
+      "guide_scope": "Раздельные thermodynamic definitions",
+      "limit": "Unbound anions и reference convention",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "pKa и микросостояния",
+      "guide_scope": "Условный калиброванный путь",
+      "limit": "Ion pairing cavity перенос калибровки",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Внутренняя реорганизация",
+      "guide_scope": "Четыре точки и проверка обеих PES",
+      "limit": "Мало широких независимых λ benchmarks",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "Межмолекулярные энергии",
+      "guide_scope": "Димер с BSSE geometry controls",
+      "limit": "Ionic и σ-hole transferability",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Couplings DIPRO",
+      "guide_scope": "ORCA wavefunctions и постобработка",
+      "limit": "Near degeneracy overlap и functional",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Site energies индукция",
+      "guide_scope": "Иерархия электростатических моделей",
+      "limit": "Параметры среды и сходимость окружения",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Подвижность Маркуса",
+      "guide_scope": "Условная сеть переноса",
+      "limit": "Пределы hopping и эксперимент",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "Решетка и solid spectra",
+      "guide_scope": "Граница молекулярного пути",
+      "limit": "Полного periodic описания здесь нет",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "TS PES и реакции",
+      "guide_scope": "Отдельный поиск и проверка",
+      "limit": "Несколько поверхностей nonadiabaticity",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Возбужденная статическая α",
+      "guide_scope": "Экспертная проверка нужного состояния и реализации",
+      "limit": "Ground-state polar не является возбужденным response",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "ESIPT и несколько таутомеров",
+      "guide_scope": "Кандидаты переноса H и отслеживание поверхности",
+      "limit": "Барьеры и относительные populations требуют отдельной модели",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Radical TADF",
+      "guide_scope": "Связанные spin states и root following",
+      "limit": "Нет универсального singlet triplet preset",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "Трехцентровые halonium связи",
+      "guide_scope": "Локальная магнитная ветвь по target nucleus",
+      "limit": "Перенос Gaussian протокола и HALA",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    },
+    {
+      "scenario": "Диполь иона и origin",
+      "guide_scope": "Явные координаты origin и закон преобразования",
+      "limit": "Модуль момента не является инвариантом переноса начала",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "molecule_advisory_supported_with_domain_gates"
+    },
+    {
+      "scenario": "Амидные cis trans ансамбли",
+      "guide_scope": "Ограничения изомеризации и разные стартовые формы",
+      "limit": "Strict rotor count и MMFF могут пропустить формы",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Несколько redox центров",
+      "guide_scope": "Ограниченный набор ионных минимумов и диагностика локализации",
+      "limit": "Структурный motif не выбирает истинный charge site",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "partial_screen_or_existing_workflow_no_new_operator"
+    },
+    {
+      "scenario": "Составной multi engine маршрут статьи",
+      "guide_scope": "Поэтапный перенос с точной identity",
+      "limit": "Внешний либо специальный оператор не становится native ORCA",
+      "automatic_execution": "not implied; see operation capability",
+      "integration_0845": "deferred_no_automatic_new_calculation"
+    }
+  ],
+  "scope_note": "Rule portfolio, not 40 new quantum operators. No local scientific calibration. See release-analysis.md."
+}

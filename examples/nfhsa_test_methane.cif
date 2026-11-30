@@ -1,0 +1,22 @@
+data_nf_test_methane
+_cell_length_a 4
+_cell_length_b 4
+_cell_length_c 4
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+_symmetry_space_group_name_H-M 'P 1'
+loop_
+_symmetry_equiv_pos_as_xyz
+'x,y,z'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+C1 C .5 .5 .5
+H1 H 0.655884572681 0.655884572681 0.655884572681
+H2 H 0.655884572681 0.344115427319 0.344115427319
+H3 H 0.344115427319 0.655884572681 0.344115427319
+H4 H 0.344115427319 0.344115427319 0.655884572681

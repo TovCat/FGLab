@@ -1,0 +1,317 @@
+{
+  "schema": 1,
+  "version": "2026-10-25",
+  "sources": {
+    "tikhonov2024": {
+      "doi": "10.1002/cphc.202400547",
+      "url": "https://doi.org/10.1002/cphc.202400547",
+      "table": 1,
+      "license": "CC BY 4.0",
+      "attribution": "D. S. Tikhonov et al., ChemPhysChem 25, e202400547 (2024); absolute uniform fits, ORCA 5 conventions"
+    },
+    "umn_v5": {
+      "url": "https://comp.chem.umn.edu/freqscale/210722_Database_of_Freq_Scale_Factors_v5.pdf",
+      "doi": "10.1021/ct100326h",
+      "attribution": "S. Kanchanakungwankul et al., UMN Frequency Scale Factors v5 (2021); ZPE/F are different fits"
+    }
+  },
+  "rows": [
+    {
+      "method": "BLYP-D3BJ",
+      "basis": "def2-SVP",
+      "fundamental": 0.9972,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "BLYP-D3BJ",
+      "basis": "def2-TZVP",
+      "fundamental": 0.996,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "BLYP-D4",
+      "basis": "def2-SVP",
+      "fundamental": 0.9973,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "BLYP-D4",
+      "basis": "def2-TZVP",
+      "fundamental": 0.9961,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE-D3BJ",
+      "basis": "def2-SVP",
+      "fundamental": 0.9904,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE-D3BJ",
+      "basis": "def2-TZVP",
+      "fundamental": 0.9923,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE-D4",
+      "basis": "def2-SVP",
+      "fundamental": 0.9905,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE-D4",
+      "basis": "def2-TZVP",
+      "fundamental": 0.9925,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "B3LYP-D3BJ",
+      "basis": "def2-SVP",
+      "fundamental": 0.9664,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "B3LYP-D3BJ",
+      "basis": "def2-TZVP",
+      "fundamental": 0.9671,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "B3LYP-D4",
+      "basis": "def2-SVP",
+      "fundamental": 0.9666,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "B3LYP-D4",
+      "basis": "def2-TZVP",
+      "fundamental": 0.9673,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE0-D3BJ",
+      "basis": "def2-SVP",
+      "fundamental": 0.9555,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE0-D3BJ",
+      "basis": "def2-TZVP",
+      "fundamental": 0.9591,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE0-D4",
+      "basis": "def2-SVP",
+      "fundamental": 0.9556,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "PBE0-D4",
+      "basis": "def2-TZVP",
+      "fundamental": 0.9591,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "R2SCAN-3C",
+      "basis": "def2-mTZVPP",
+      "fundamental": 0.9688,
+      "source": "tikhonov2024",
+      "status": "published_abs_fit"
+    },
+    {
+      "method": "B3LYP",
+      "basis": "6-31G(d)",
+      "fundamental": 0.952,
+      "zpe": 0.977,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry",
+      "profile_verified": false,
+      "convention": "B3LYP VWN profile not established for native ORCA from this table; treat as transfer"
+    },
+    {
+      "method": "B3LYP",
+      "basis": "def2-TZVP",
+      "fundamental": 0.959,
+      "zpe": 0.985,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry",
+      "profile_verified": false,
+      "convention": "B3LYP VWN profile not established for native ORCA from this table; treat as transfer"
+    },
+    {
+      "method": "B3LYP",
+      "basis": "ma-TZVP",
+      "fundamental": 0.96,
+      "zpe": 0.986,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry",
+      "profile_verified": false,
+      "convention": "B3LYP VWN profile not established for native ORCA from this table; treat as transfer"
+    },
+    {
+      "method": "B3LYP",
+      "basis": "aug-cc-pVTZ",
+      "fundamental": 0.959,
+      "zpe": 0.985,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry",
+      "profile_verified": false,
+      "convention": "B3LYP VWN profile not established for native ORCA from this table; treat as transfer"
+    },
+    {
+      "method": "B3LYP",
+      "basis": "6-311++G(d,p)",
+      "fundamental": 0.959,
+      "zpe": 0.985,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry",
+      "profile_verified": false,
+      "convention": "B3LYP VWN profile not established for native ORCA from this table; treat as transfer"
+    },
+    {
+      "method": "BLYP",
+      "basis": "6-31G(d)",
+      "fundamental": 0.983,
+      "zpe": 1.009,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "BP86",
+      "basis": "6-31G(d)",
+      "fundamental": 0.981,
+      "zpe": 1.007,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "BP86",
+      "basis": "ma-TZVP",
+      "fundamental": 0.988,
+      "zpe": 1.014,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "CAM-B3LYP",
+      "basis": "ma-TZVP",
+      "fundamental": 0.951,
+      "zpe": 0.976,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "HF",
+      "basis": "3-21G",
+      "fundamental": 0.895,
+      "zpe": 0.919,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "HF",
+      "basis": "6-31G(d)",
+      "fundamental": 0.885,
+      "zpe": 0.909,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "HF",
+      "basis": "6-31G(d,p)",
+      "fundamental": 0.889,
+      "zpe": 0.913,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "PBE",
+      "basis": "def2-TZVP",
+      "fundamental": 0.985,
+      "zpe": 1.011,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "PBE",
+      "basis": "ma-TZVP",
+      "fundamental": 0.987,
+      "zpe": 1.014,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "PBE0",
+      "basis": "MG3S",
+      "fundamental": 0.95,
+      "zpe": 0.975,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "TPSSh",
+      "basis": "MG3S",
+      "fundamental": 0.958,
+      "zpe": 0.984,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "M06",
+      "basis": "def2-TZVP",
+      "fundamental": 0.956,
+      "zpe": 0.982,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "M05",
+      "basis": "def2-TZVP",
+      "fundamental": 0.952,
+      "zpe": 0.978,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "wB97X",
+      "basis": "def2-TZVP",
+      "fundamental": 0.945,
+      "zpe": 0.97,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "wB97",
+      "basis": "def2-TZVP",
+      "fundamental": 0.944,
+      "zpe": 0.969,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    },
+    {
+      "method": "wB97X-D",
+      "basis": "def2-TZVP",
+      "fundamental": 0.95,
+      "zpe": 0.975,
+      "source": "umn_v5",
+      "status": "tabulated_model_chemistry"
+    }
+  ]
+}

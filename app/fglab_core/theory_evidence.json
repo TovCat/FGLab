@@ -1,0 +1,802 @@
+{
+  "S01": {
+    "id": "S01",
+    "citation": "Bursch M et al. 2022. Best-Practice DFT Protocols for Basic Molecular Computational Chemistry.",
+    "doi": "10.1002/anie.202205735",
+    "url": "https://doi.org/10.1002/anie.202205735",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S02": {
+    "id": "S02",
+    "citation": "Goerigk L et al. 2017. A look at the density functional theory zoo with the advanced GMTKN55 database for general main group thermochemistry, kinetics and noncovalent interactions.",
+    "doi": "10.1039/C7CP04913G",
+    "url": "https://doi.org/10.1039/C7CP04913G",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S03": {
+    "id": "S03",
+    "citation": "Mardirossian N and Head-Gordon M. 2017. Thirty years of density functional theory in computational chemistry an overview and extensive assessment of 200 density functionals.",
+    "doi": "10.1080/00268976.2017.1333644",
+    "url": "https://doi.org/10.1080/00268976.2017.1333644",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S04": {
+    "id": "S04",
+    "citation": "Grimme S et al. 2021. r2SCAN-3c A Swiss army knife composite electronic-structure method.",
+    "doi": "10.1063/5.0040021",
+    "url": "https://doi.org/10.1063/5.0040021",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S05": {
+    "id": "S05",
+    "citation": "Müller M Hansen A and Grimme S. 2023. omegaB97X-3c A composite range-separated hybrid DFT method with a molecule-optimized polarized valence double-zeta basis set.",
+    "doi": "10.1063/5.0133026",
+    "url": "https://doi.org/10.1063/5.0133026",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S06": {
+    "id": "S06",
+    "citation": "Santra G Sylvetsky N and Martin J M L. 2019. Minimally Empirical Double-Hybrid Functionals Trained against the GMTKN55 Database revDSD-PBEP86-D4 revDOD-PBE-D4 and DOD-SCAN-D4.",
+    "doi": "10.1021/acs.jpca.9b03157",
+    "url": "https://doi.org/10.1021/acs.jpca.9b03157",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S07": {
+    "id": "S07",
+    "citation": "Pitman S J et al. 2023. Benchmarking Basis Sets for Density Functional Theory Thermochemistry Calculations Why Unpolarized Basis Sets and the Polarized 6-311G Family Should Be Avoided.",
+    "doi": "10.1021/acs.jpca.3c05573",
+    "url": "https://doi.org/10.1021/acs.jpca.3c05573",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S08": {
+    "id": "S08",
+    "citation": "Rappoport D and Furche F. 2010. Property-optimized Gaussian basis sets for molecular response calculations.",
+    "doi": "10.1063/1.3484283",
+    "url": "https://doi.org/10.1063/1.3484283",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S09": {
+    "id": "S09",
+    "citation": "Hait D and Head-Gordon M. 2018. How Accurate Is Density Functional Theory at Predicting Dipole Moments An Assessment Using a New Database of 200 Benchmark Values.",
+    "doi": "10.1021/acs.jctc.7b01252",
+    "url": "https://doi.org/10.1021/acs.jctc.7b01252",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S10": {
+    "id": "S10",
+    "citation": "Zapata J C and McKemmish L K. 2020. On the Computation of Dipole Moments A Recommendation on the Choice of the Basis Set and the Level of Theory.",
+    "doi": "10.1021/acs.jpca.0c06736",
+    "url": "https://doi.org/10.1021/acs.jpca.0c06736",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S11": {
+    "id": "S11",
+    "citation": "Hait D and Head-Gordon M. 2018. How accurate are static polarizability predictions from density functional theory An assessment over 132 species at equilibrium geometry.",
+    "doi": "10.1039/C8CP03569E",
+    "url": "https://doi.org/10.1039/C8CP03569E",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S12": {
+    "id": "S12",
+    "citation": "Zapata Trujillo J C and McKemmish L K. 2022. VIBFREQ1295 A New Database for Vibrational Frequency Calculations.",
+    "doi": "10.1021/acs.jpca.2c01438",
+    "url": "https://doi.org/10.1021/acs.jpca.2c01438",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S13": {
+    "id": "S13",
+    "citation": "Zapata Trujillo J C and McKemmish L K. 2023. Model Chemistry Recommendations for Scaled Harmonic Frequency Calculations A Benchmark Study.",
+    "doi": "10.1021/acs.jpca.2c06908",
+    "url": "https://doi.org/10.1021/acs.jpca.2c06908",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S14": {
+    "id": "S14",
+    "citation": "Tikhonov D S et al. 2024. Harmonic Scale Factors of Fundamental Transitions for Dispersion-corrected Quantum Chemical Methods.",
+    "doi": "10.1002/cphc.202400547",
+    "url": "https://doi.org/10.1002/cphc.202400547",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S15": {
+    "id": "S15",
+    "citation": "Ireland R T and McKemmish L K. 2023. On the specialization of Gaussian basis sets for core-dependent properties.",
+    "doi": "10.1063/5.0159119",
+    "url": "https://doi.org/10.1063/5.0159119",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S16": {
+    "id": "S16",
+    "citation": "Jensen F. 2015. Segmented Contracted Basis Sets Optimized for Nuclear Magnetic Shielding.",
+    "doi": "10.1021/ct5009526",
+    "url": "https://doi.org/10.1021/ct5009526",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S17": {
+    "id": "S17",
+    "citation": "Schattenberg C J and Kaupp M. 2021. Extended Benchmark Set of Main-Group Nuclear Shielding Constants and NMR Chemical Shifts and Its Use to Evaluate Modern DFT Methods.",
+    "doi": "10.1021/acs.jctc.1c00919",
+    "url": "https://doi.org/10.1021/acs.jctc.1c00919",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S18": {
+    "id": "S18",
+    "citation": "Cohen R D et al. 2023. DELTA50 A Highly Accurate Database of Experimental 1H and 13C NMR Chemical Shifts Applied to DFT Benchmarking.",
+    "doi": "10.3390/molecules28062449",
+    "url": "https://doi.org/10.3390/molecules28062449",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S19": {
+    "id": "S19",
+    "citation": "Küçükefe E Cormanich R A and Sauer S P A. 2026. Benchmarking B3LYP PBE0 and M06L for nuclear spin-spin couplings against CC3 influence of geometry optimization.",
+    "doi": "10.1039/D6CP00842A",
+    "url": "https://doi.org/10.1039/D6CP00842A",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S20": {
+    "id": "S20",
+    "citation": "Jakobsen P and Jensen F. 2019. Probing basis set requirements for calculating hyperfine coupling constants.",
+    "doi": "10.1063/1.5128286",
+    "url": "https://doi.org/10.1063/1.5128286",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S21": {
+    "id": "S21",
+    "citation": "Hermosilla L et al. 2006. Density Functional Theory Study of 14N Isotropic Hyperfine Coupling Constants of Organic Radicals.",
+    "doi": "10.1021/jp064900z",
+    "url": "https://doi.org/10.1021/jp064900z",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S22": {
+    "id": "S22",
+    "citation": "Graf D et al. 2026. A Benchmark and Basis-Set Extrapolation Study of Hyperfine Coupling Constants from the Random Phase Approximation and sigma Functionals.",
+    "doi": "10.1021/acs.jpca.6c00623",
+    "url": "https://doi.org/10.1021/acs.jpca.6c00623",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S23": {
+    "id": "S23",
+    "citation": "Liang J et al. 2022. Revisiting the Performance of Time-Dependent Density Functional Theory for Electronic Excitations Assessment of 43 Popular and Recently Developed Functionals from Rungs One to Four.",
+    "doi": "10.1021/acs.jctc.2c00160",
+    "url": "https://doi.org/10.1021/acs.jctc.2c00160",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S24": {
+    "id": "S24",
+    "citation": "Knysh I et al. 2024. Reference CC3 Excitation Energies for Organic Chromophores Benchmarking TD-DFT BSE GW and Wave Function Methods.",
+    "doi": "10.1021/acs.jctc.4c00906",
+    "url": "https://doi.org/10.1021/acs.jctc.4c00906",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S25": {
+    "id": "S25",
+    "citation": "Loos P F et al. 2025. QUEST Database of Highly-Accurate Excitation Energies.",
+    "doi": "10.1021/acs.jctc.5c00975",
+    "url": "https://doi.org/10.1021/acs.jctc.5c00975",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S26": {
+    "id": "S26",
+    "citation": "Mester D and Kállay M. 2022. Charge-Transfer Excitations within Density Functional Theory How Accurate Are the Most Recommended Approaches.",
+    "doi": "10.1021/acs.jctc.1c01307",
+    "url": "https://doi.org/10.1021/acs.jctc.1c01307",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S27": {
+    "id": "S27",
+    "citation": "Sebastian S et al. 2025. Spin-scaled double hybrids with long-range correction solve the TD-DFT overestimation problem in BODIPY dyes benchmarking and experimental validation.",
+    "doi": "10.1039/D5RA01408E",
+    "url": "https://doi.org/10.1039/D5RA01408E",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S28": {
+    "id": "S28",
+    "citation": "Froitzheim T Grimme S and Mewes J M. 2022. Either Accurate Singlet-Triplet Gaps or Excited-State Structures Testing and Understanding the Performance of TD-DFT for TADF Emitters.",
+    "doi": "10.1021/acs.jctc.2c00905",
+    "url": "https://doi.org/10.1021/acs.jctc.2c00905",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S29": {
+    "id": "S29",
+    "citation": "Froitzheim T et al. 2024. Benchmarking Charge-Transfer Excited States in TADF Emitters Delta DFT Outperforms TD-DFT for Emission Energies.",
+    "doi": "10.1021/acs.jpca.4c03273",
+    "url": "https://doi.org/10.1021/acs.jpca.4c03273",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S30": {
+    "id": "S30",
+    "citation": "Loos P F and Jacquemin D. 2019. Chemically Accurate 0-0 Energies with Not-so-Accurate Excited State Geometries.",
+    "doi": "10.1021/acs.jctc.8b01103",
+    "url": "https://doi.org/10.1021/acs.jctc.8b01103",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S31": {
+    "id": "S31",
+    "citation": "Flores R et al. 2025. A comparative assessment of density functional approximations for inner reorganization energy insights from small molecules models with varying degrees of charge delocalization.",
+    "doi": "10.1007/s00214-025-03187-4",
+    "url": "https://doi.org/10.1007/s00214-025-03187-4",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S32": {
+    "id": "S32",
+    "citation": "Madakobiyé E et al. 2026. Benchmarking DFT methods for calculating reorganization energies in charge transport properties of organic semiconductors A case study of nitro-aniline molecules.",
+    "doi": "10.1016/j.comptc.2026.115664",
+    "url": "https://doi.org/10.1016/j.comptc.2026.115664",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S33": {
+    "id": "S33",
+    "citation": "Gomes L A and Lopez S A. 2025. Benchmarking Density Functionals for Ground- and Excited-State Reduction and Oxidation Potentials of Organic Photoredox Catalysts.",
+    "doi": "10.1021/acs.jpca.5c02406",
+    "url": "https://doi.org/10.1021/acs.jpca.5c02406",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S34": {
+    "id": "S34",
+    "citation": "Kim H et al. 2025. Benchmarking ionization potentials and electron affinities of potential photovoltaic molecules using DFT QTP functionals and EOM CC.",
+    "doi": "10.1063/5.0293131",
+    "url": "https://doi.org/10.1063/5.0293131",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S35": {
+    "id": "S35",
+    "citation": "Pracht P et al. 2024. CREST A program for the exploration of low-energy molecular chemical space.",
+    "doi": "10.1063/5.0197592",
+    "url": "https://doi.org/10.1063/5.0197592",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S36": {
+    "id": "S36",
+    "citation": "Stylianakis I et al. 2023. Conformational energies of reference organic molecules benchmarking of common efficient computational methods against coupled cluster theory.",
+    "doi": "10.1007/s10822-023-00513-5",
+    "url": "https://doi.org/10.1007/s10822-023-00513-5",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S37": {
+    "id": "S37",
+    "citation": "Santra G et al. 2022. S66x8 noncovalent interactions revisited new benchmark and performance of composite localized coupled-cluster methods.",
+    "doi": "10.1039/D2CP03938A",
+    "url": "https://doi.org/10.1039/D2CP03938A",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S38": {
+    "id": "S38",
+    "citation": "Kříž K and Řezáč J. 2022. Non-covalent interactions atlas benchmark data sets 4 sigma hole interactions.",
+    "doi": "10.1039/D2CP01600A",
+    "url": "https://doi.org/10.1039/D2CP01600A",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S39": {
+    "id": "S39",
+    "citation": "Marenich A V Cramer C J and Truhlar D G. 2009. Universal Solvation Model Based on Solute Electron Density and on a Continuum Model of the Solvent Defined by the Bulk Dielectric Constant and Atomic Surface Tensions.",
+    "doi": "10.1021/jp810292n",
+    "url": "https://doi.org/10.1021/jp810292n",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S40": {
+    "id": "S40",
+    "citation": "Verstraelen T et al. 2016. Minimal Basis Iterative Stockholder Atoms in Molecules for Force-Field Development.",
+    "doi": "10.1021/acs.jctc.6b00456",
+    "url": "https://doi.org/10.1021/acs.jctc.6b00456",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S41": {
+    "id": "S41",
+    "citation": "North S C et al. 2023. Population analysis and the effects of Gaussian basis set quality and quantum mechanical approach main group through heavy element species.",
+    "doi": "10.3389/fchem.2023.1152500",
+    "url": "https://doi.org/10.3389/fchem.2023.1152500",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S42": {
+    "id": "S42",
+    "citation": "Radoń M et al. 2024. Performance of quantum chemistry methods for a benchmark set of spin-state energetics derived from experimental data of 17 transition metal complexes SSE17.",
+    "doi": "10.1039/D4SC05471G",
+    "url": "https://doi.org/10.1039/D4SC05471G",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S43": {
+    "id": "S43",
+    "citation": "Liang J and Head-Gordon M. 2025. Gold-Standard Chemical Database 137 GSCDB137 A Diverse Set of Accurate Energy Differences for Assessing and Developing Density Functionals.",
+    "doi": "10.1021/acs.jctc.5c01380",
+    "url": "https://doi.org/10.1021/acs.jctc.5c01380",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S44": {
+    "id": "S44",
+    "citation": "Plasser F. 2020. TheoDORE A toolbox for a detailed and automated analysis of electronic excited state computations.",
+    "doi": "10.1063/1.5143076",
+    "url": "https://doi.org/10.1063/1.5143076",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S45": {
+    "id": "S45",
+    "citation": "Peach M J G et al. 2008. Excitation energies in density functional theory An evaluation and a diagnostic test.",
+    "doi": "10.1063/1.2831900",
+    "url": "https://doi.org/10.1063/1.2831900",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S46": {
+    "id": "S46",
+    "citation": "Pritchard B P et al. 2019. New Basis Set Exchange An Open Up-to-Date Resource for the Molecular Sciences Community.",
+    "doi": "10.1021/acs.jcim.9b00725",
+    "url": "https://doi.org/10.1021/acs.jcim.9b00725",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S47": {
+    "id": "S47",
+    "citation": "Bannwarth C Ehlert S and Grimme S. 2019. GFN2-xTB An Accurate and Broadly Parametrized Self-Consistent Tight-Binding Quantum Chemical Method with Multipole Electrostatics and Density-Dependent Dispersion Contributions.",
+    "doi": "10.1021/acs.jctc.8b01176",
+    "url": "https://doi.org/10.1021/acs.jctc.8b01176",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S48": {
+    "id": "S48",
+    "citation": "Lehmann M Jameel F and Kaupp M. 2026. Systematic Evaluation of a Cluster-Continuum-Model Workflow to Compute the Free Energies of Solvation of Ions in Different Solvents.",
+    "doi": "10.1021/acs.jpca.6c00886",
+    "url": "https://doi.org/10.1021/acs.jpca.6c00886",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S49": {
+    "id": "S49",
+    "citation": "Bogo N; Stein C J. 2024. Benchmarking DFT-based excited-state methods for intermolecular charge-transfer excitations.",
+    "doi": "10.1039/D4CP01866D",
+    "url": "https://doi.org/10.1039/D4CP01866D",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S50": {
+    "id": "S50",
+    "citation": "Bogo N; Stein C J. 2026. Correction: Benchmarking DFT-based excited-state methods for intermolecular charge-transfer excitations.",
+    "doi": "10.1039/D6CP90025A",
+    "url": "https://doi.org/10.1039/D6CP90025A",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S51": {
+    "id": "S51",
+    "citation": "Gray M; Bowling P E; Herbert J M. 2024. Comment on Benchmarking Basis Sets for Density Functional Theory Thermochemistry Calculations: Why Unpolarized Basis Sets and the Polarized 6-311G Family Should Be Avoided.",
+    "doi": "10.1021/acs.jpca.4c00283",
+    "url": "https://doi.org/10.1021/acs.jpca.4c00283",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S52": {
+    "id": "S52",
+    "citation": "Pitman S J et al. 2024. Reply to Comment on Benchmarking Basis Sets for Density Functional Theory Thermochemistry Calculations: Why Unpolarized Basis Sets and the Polarized 6-311G Family Should Be Avoided.",
+    "doi": "10.1021/acs.jpca.4c03017",
+    "url": "https://doi.org/10.1021/acs.jpca.4c03017",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S53": {
+    "id": "S53",
+    "citation": "Paetow L; Neugebauer J. 2025. Excited state dipole moments from Delta SCF: a benchmark.",
+    "doi": "10.1039/D5CP01695A",
+    "url": "https://doi.org/10.1039/D5CP01695A",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S54": {
+    "id": "S54",
+    "citation": "Paetow L; Neugebauer J. 2026. Correction: Excited state dipole moments from Delta SCF: a benchmark.",
+    "doi": "10.1039/D5CP90216A",
+    "url": "https://doi.org/10.1039/D5CP90216A",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S55": {
+    "id": "S55",
+    "citation": "Naim C; Zalesny R; Jacquemin D. 2026. Excited-State Static Polarizabilities: CC3 Reference Values, Wave Function, and TD-DFT Benchmarks.",
+    "doi": "10.1021/acs.jctc.6c00005",
+    "url": "https://doi.org/10.1021/acs.jctc.6c00005",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S56": {
+    "id": "S56",
+    "citation": "Fowler D; Brorsen K R. 2026. Benchmarking Vibrational Second-Order Perturbation Theory Computations of Dipole Moments and Their Correlation With Electronic Density Errors Using Density Functional Theory.",
+    "doi": "10.1002/jcc.70304",
+    "url": "https://doi.org/10.1002/jcc.70304",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S57": {
+    "id": "S57",
+    "citation": "Mandalia R; Fauser S; Trushin E; Goerling A. 2025. Assessment of RPA and sigma-functional methods for the calculation of dipole moments and static polarizabilities and hyperpolarizabilities.",
+    "doi": "10.1063/5.0267912",
+    "url": "https://doi.org/10.1063/5.0267912",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S58": {
+    "id": "S58",
+    "citation": "Lai X; Yan W; Xu X. 2026. In search of density functional approximations for accurate evaluation of NMR shielding constants for main-group nuclei: Analytic derivatives, benchmarking, and insights from density-corrected density functional theory.",
+    "doi": "10.1063/5.0330410",
+    "url": "https://doi.org/10.1063/5.0330410",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S59": {
+    "id": "S59",
+    "citation": "Jin Q; Xu T; Wang C; Yin S. 2025. Benchmarking Isotropic and Anisotropic Polarization Force Fields against ALMO/DFT for Charge Carrier Stabilization in Organic Semiconductors.",
+    "doi": "10.1021/acs.jpca.5c03435",
+    "url": "https://doi.org/10.1021/acs.jpca.5c03435",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S60": {
+    "id": "S60",
+    "citation": "Khabibrakhmanov A; Gori M; Muller C; Tkatchenko A. 2025. Noncovalent Interactions in Density Functional Theory: All the Charge Density We Do Not See.",
+    "doi": "10.1021/jacs.5c13706",
+    "url": "https://doi.org/10.1021/jacs.5c13706",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S61": {
+    "id": "S61",
+    "citation": "Grimme S; Bohle F; Hansen A; Pracht P; Spicher S; Stahn M. 2021. Efficient Quantum Chemical Calculation of Structure Ensembles and Free Energies for Nonrigid Molecules.",
+    "doi": "10.1021/acs.jpca.1c00971",
+    "url": "https://doi.org/10.1021/acs.jpca.1c00971",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S62": {
+    "id": "S62",
+    "citation": "Le Bahers T; Adamo C; Ciofini I. 2011. A Qualitative Index of Spatial Extent in Charge-Transfer Excitations.",
+    "doi": "10.1021/ct200308m",
+    "url": "https://doi.org/10.1021/ct200308m",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S63": {
+    "id": "S63",
+    "citation": "Song S; Vuckovic S; Sim E; Burke K. 2022. Density-Corrected DFT Explained: Questions and Answers.",
+    "doi": "10.1021/acs.jctc.1c01045",
+    "url": "https://doi.org/10.1021/acs.jctc.1c01045",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S64": {
+    "id": "S64",
+    "citation": "Mun H; Lorpaiboon W; Ho J. 2024. In Search of the Best Low-Cost Methods for Efficient Screening of Conformers.",
+    "doi": "10.1021/acs.jpca.4c01407",
+    "url": "https://doi.org/10.1021/acs.jpca.4c01407",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S65": {
+    "id": "S65",
+    "citation": "de Souza B. 2025. GOAT A Global Optimization Algorithm for Molecules and Atomic Clusters.",
+    "doi": "10.1002/anie.202500393",
+    "url": "https://doi.org/10.1002/anie.202500393",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S66": {
+    "id": "S66",
+    "citation": "Kohn JT; Gildemeister N; Grimme S; Fazzi D; Hansen A. 2023. Efficient calculation of electronic coupling integrals with the dimer projection method via a density matrix tight-binding potential.",
+    "doi": "10.1063/5.0167484",
+    "url": "https://doi.org/10.1063/5.0167484",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S67": {
+    "id": "S67",
+    "citation": "Sutton C; Sears JS; Coropceanu V; Brédas JL. 2013. Understanding the Density Functional Dependence of DFT-Calculated Electronic Couplings in Organic Semiconductors.",
+    "doi": "10.1021/jz3021292",
+    "url": "https://doi.org/10.1021/jz3021292",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S68": {
+    "id": "S68",
+    "citation": "Renningholtz T; Lim ERX; James MJ; Trujillo C. 2024. Computational methods for investigating organic radical species.",
+    "doi": "10.1039/D4OB00532E",
+    "url": "https://doi.org/10.1039/D4OB00532E",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S69": {
+    "id": "S69",
+    "citation": "Renningholtz T; Lim ERX; James MJ; Trujillo C. 2025. Correction Computational methods for investigating organic radical species.",
+    "doi": "10.1039/D5OB90053K",
+    "url": "https://doi.org/10.1039/D5OB90053K",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S70": {
+    "id": "S70",
+    "citation": "Groß J; Kühlborn J; Pusch S; Weber C; Andernach L; Renzer G; Eckhardt P; Brauer J; Opatz T. 2023. Comparison of different density functional theory methods for the calculation of vibrational circular dichroism spectra.",
+    "doi": "10.1002/chir.23580",
+    "url": "https://doi.org/10.1002/chir.23580",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S71": {
+    "id": "S71",
+    "citation": "Gubler M; Schäfer MR; Behler J; Goedecker S. 2025. Accuracy of charge densities in electronic structure calculations.",
+    "doi": "10.1063/5.0251833",
+    "url": "https://doi.org/10.1063/5.0251833",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S72": {
+    "id": "S72",
+    "citation": "Kuster L. 2025. A Practical Guide to Predict Resonance Raman Spectra Using DFT Across Various Software Platforms.",
+    "doi": "10.1002/qua.70072",
+    "url": "https://doi.org/10.1002/qua.70072",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S73": {
+    "id": "S73",
+    "citation": "Faria SHDM. 2026. A systematic basis set and method benchmark for infrared intensities and dipole moment derivatives the case of trans-1,2-C2H2F2.",
+    "doi": "10.1080/00268976.2026.2628256",
+    "url": "https://doi.org/10.1080/00268976.2026.2628256",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S74": {
+    "id": "S74",
+    "citation": "Busch Michael; Ahlberg Ernst; Ahlberg Elisabet; Laasonen Kari. 2022. How to Predict the pKa of Any Compound in Any Solvent.",
+    "doi": "10.1021/acsomega.2c01393",
+    "url": "https://doi.org/10.1021/acsomega.2c01393",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S75": {
+    "id": "S75",
+    "citation": "Dutra FR; Silva CS; Custodio R. 2021. On the Accuracy of the Direct Method to Calculate pKa from Electronic Structure Calculations.",
+    "doi": "10.1021/acs.jpca.0c08283",
+    "url": "https://doi.org/10.1021/acs.jpca.0c08283",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S76": {
+    "id": "S76",
+    "citation": "Jang H; Kim NJ; Heo J. 2018. Benchmarking study on time-dependent density functional theory calculations of electronic circular dichroism for gas-phase molecules.",
+    "doi": "10.1016/j.comptc.2018.01.003",
+    "url": "https://doi.org/10.1016/j.comptc.2018.01.003",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S77": {
+    "id": "S77",
+    "citation": "Pikulová P; Neese F. 2026. Efficient implementation of analytical Raman intensities.",
+    "doi": "10.1063/5.0314723",
+    "url": "https://doi.org/10.1063/5.0314723",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S78": {
+    "id": "S78",
+    "citation": "Shuai Z; Li W; Ren J; Jiang Y; Geng H. 2020. Applying Marcus theory to describe the carrier transports in organic semiconductors Limitations and beyond.",
+    "doi": "10.1063/5.0018312",
+    "url": "https://doi.org/10.1063/5.0018312",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S79": {
+    "id": "S79",
+    "citation": "Jiménez-Hoyos CA; Janesko BG; Scuseria GE. 2008. Evaluation of range-separated hybrid density functionals for the prediction of vibrational frequencies infrared intensities and Raman activities.",
+    "doi": "10.1039/B810877C",
+    "url": "https://doi.org/10.1039/B810877C",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S80": {
+    "id": "S80",
+    "citation": "Khabibrakhmanov A; Gori M; Müller C; Tkatchenko A. 2026. Correction to Noncovalent Interactions in Density Functional Theory All the Charge Density We Do Not See.",
+    "doi": "10.1021/jacs.6c05929",
+    "url": "https://doi.org/10.1021/jacs.6c05929",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S81": {
+    "id": "S81",
+    "citation": "Sethio D; Raggi G; Lindh R; Erdélyi M. 2020. Halogen Bond of Halonium Ions Benchmarking DFT Methods for the Description of NMR Chemical Shifts.",
+    "doi": "10.1021/acs.jctc.0c00860",
+    "url": "https://doi.org/10.1021/acs.jctc.0c00860",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S82": {
+    "id": "S82",
+    "citation": "Řezáč J. 2020. Non-Covalent Interactions Atlas Benchmark Data Sets Hydrogen Bonding.",
+    "doi": "10.1021/acs.jctc.9b01265",
+    "url": "https://doi.org/10.1021/acs.jctc.9b01265",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S83": {
+    "id": "S83",
+    "citation": "Lian P; Johnston RC; Parks JM; Smith JC. 2018. Quantum Chemical Calculation of pKas of Environmentally Relevant Functional Groups Carboxylic Acids Amines and Thiols in Aqueous Solution.",
+    "doi": "10.1021/acs.jpca.8b01751",
+    "url": "https://doi.org/10.1021/acs.jpca.8b01751",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S84": {
+    "id": "S84",
+    "citation": "Salzner U; Aydin A. 2011. Improved Prediction of Properties of pi-Conjugated Oligomers with Range-Separated Hybrid Density Functionals.",
+    "doi": "10.1021/ct2003447",
+    "url": "https://doi.org/10.1021/ct2003447",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S85": {
+    "id": "S85",
+    "citation": "Srebro M; Govind N; de Jong WA; Autschbach J. 2011. Optical Rotation Calculated with Time-Dependent Density Functional Theory The OR45 Benchmark.",
+    "doi": "10.1021/jp2055409",
+    "url": "https://doi.org/10.1021/jp2055409",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S86": {
+    "id": "S86",
+    "citation": "Spicher S; Caldeweyher E; Hansen A; Grimme S. 2021. Benchmarking London dispersion corrected density functional theory for noncovalent ion-pi interactions.",
+    "doi": "10.1039/D1CP01333E",
+    "url": "https://doi.org/10.1039/D1CP01333E",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S87": {
+    "id": "S87",
+    "citation": "Dai Y et al. 2024. Solvent and alkyl substitution effects on charge-transfer mediated triplet state generation in BODIPY dyads: a combined computational and experimental study.",
+    "doi": "10.1007/s43630-023-00530-1",
+    "url": "https://doi.org/10.1007/s43630-023-00530-1",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S88": {
+    "id": "S88",
+    "citation": "Ishihara K and Kaji H. 2025. Predictions of molecular orientation and charge mobility in organic vacuum-deposited thin films by multiscale simulation.",
+    "doi": "10.1038/s43246-025-00841-z",
+    "url": "https://doi.org/10.1038/s43246-025-00841-z",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S89": {
+    "id": "S89",
+    "citation": "Chen Z van der Hoorn P and Baumeier B. 2025. Uncertainty quantification in multiscale models of charge transport in organic semiconductors: Influence of the exchange-correlation functional.",
+    "doi": "10.1103/2zz2-jchv",
+    "url": "https://doi.org/10.1103/2zz2-jchv",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S90": {
+    "id": "S90",
+    "citation": "Debnath S et al. 2025. Modulation of delayed fluorescence pathways via rational molecular engineering.",
+    "doi": "10.1038/s41467-025-56987-4",
+    "url": "https://doi.org/10.1038/s41467-025-56987-4",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S91": {
+    "id": "S91",
+    "citation": "Gorgon S et al. 2025. Radical TADF: Quartet-Derived Luminescence with Dark TEMPO.",
+    "doi": "10.1002/adma.202501164",
+    "url": "https://doi.org/10.1002/adma.202501164",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S92": {
+    "id": "S92",
+    "citation": "Sun B Wang H and Liu L. 2026. Photophysics of a coumarin-based fluorescence probe for Al3+: Relations between multiple ESIPT processes and TICT states.",
+    "doi": "10.1016/j.saa.2025.127196",
+    "url": "https://doi.org/10.1016/j.saa.2025.127196",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S93": {
+    "id": "S93",
+    "citation": "Ketzel A F et al. 2025. DFT calculations do not explain enantiospecific NMR responses in cross polarization.",
+    "doi": "10.1038/s41467-025-66246-1",
+    "url": "https://doi.org/10.1038/s41467-025-66246-1",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S94": {
+    "id": "S94",
+    "citation": "Teixeira Campos P et al. 2025. Proposal of Molecular-Level Crystallization Mechanism for Halogenated Benzyl Alcohols: A Study of Isostructural Crystals.",
+    "doi": "10.1002/cplu.202500144",
+    "url": "https://doi.org/10.1002/cplu.202500144",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S95": {
+    "id": "S95",
+    "citation": "Gonçalves R C R et al. 2025. meso-Dimethylaminonaphthyl-BODIPY Derivatives as Bioimaging Probes to Monitor Intracellular pH and Label Lysosomes and Lipid Droplets.",
+    "doi": "10.1021/acs.jpcb.5c00926",
+    "url": "https://doi.org/10.1021/acs.jpcb.5c00926",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S96": {
+    "id": "S96",
+    "citation": "Bang M and Cha J W. 2025. Enhanced diastereomeric mixture analysis through integration of quantum chemical calculations with spatio-conformational information obtained from ultraselective NMR techniques.",
+    "doi": "10.1186/s13765-025-01030-9",
+    "url": "https://doi.org/10.1186/s13765-025-01030-9",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S97": {
+    "id": "S97",
+    "citation": "Hrivnák T et al. 2025. Computational design of donor-acceptor stacked polycyclic aromatic hydrocarbons as photocatalytic sites in carbon dots.",
+    "doi": "10.1039/D5NR02170G",
+    "url": "https://doi.org/10.1039/D5NR02170G",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S98": {
+    "id": "S98",
+    "citation": "Bilić A Armaković S J and Armaković S. 2026. Photocatalytic Degradation of an Aromatic Pharmaceutical over TiO2: Experimental and Computational Insights into Inhibition Effects of Natural Organic Acids.",
+    "doi": "10.3390/molecules31050794",
+    "url": "https://doi.org/10.3390/molecules31050794",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S99": {
+    "id": "S99",
+    "citation": "Kubo S and Kaji H. 2018. Parameter-Free Multiscale Simulation Realising Quantitative Prediction of Hole and Electron Mobilities in Organic Amorphous System with Multiple Frontier Orbitals.",
+    "doi": "10.1038/s41598-018-31722-w",
+    "url": "https://doi.org/10.1038/s41598-018-31722-w",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  },
+  "S100": {
+    "id": "S100",
+    "citation": "Sato H Kanda S and Kaji H. 2025. Elucidation of molecular-level charge transport in an organic amorphous system.",
+    "doi": "10.1038/s41524-025-01526-4",
+    "url": "https://doi.org/10.1038/s41524-025-01526-4",
+    "evidence_access": "user_supplied_review; primary full text not re-audited in this implementation",
+    "supports": "Property-specific protocol candidate; no individualized error bound."
+  }
+}

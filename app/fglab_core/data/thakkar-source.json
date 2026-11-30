@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/peterspackman/occ",
+  "commit": "5644eaf5632bb65b81f70082c873b30324b49b82",
+  "path": "share/basis/thakkar_original.json",
+  "sha256": "8104b8cade9be22c14336dd356bc53e1cd00fbb220415fc49e6b2b37279f668a",
+  "license": "LGPL-3.0-or-later",
+  "neutral_elements": 103,
+  "hydrogen": "OCC default H: STO exponent 1.24 (contracted)"
+}

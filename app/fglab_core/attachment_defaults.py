@@ -1,0 +1,2 @@
+"""Original attachment-energy request defaults shared by frontends."""
+AE_DEFAULTS = {'morphology_model': 'bfdh', 'ae_functional': 'r2scan-3c', 'ae_basis': 'def2-tzvp', 'ae_radius_a': 14, 'ae_min_radius_a': 8, 'ae_radius_step_a': 2, 'ae_tolerance_kjmol': 0.5, 'ae_layer_periods': 1, 'ae_termination_mode': 'selected', 'ae_offset': 0, 'ae_offset_samples': 8, 'ae_termination_policy': 'slowest', 'ae_selected_offsets': '{}', 'ae_counterpoise': 'нет'}

@@ -1,0 +1,2147 @@
+{
+  "select": {
+    "label": "Выбор",
+    "svg": "select.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "erase": {
+    "label": "Удалить атом или связь",
+    "svg": "erase.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "single": {
+    "label": "Одинарная связь · 1",
+    "svg": "single.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "double": {
+    "label": "Двойная связь · 2",
+    "svg": "double.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "triple": {
+    "label": "Тройная связь · 3",
+    "svg": "triple.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "wedge": {
+    "label": "Клиновидная связь: к наблюдателю",
+    "svg": "wedge.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "hash": {
+    "label": "Штриховая клиновидная: от наблюдателя",
+    "svg": "hash.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "benzene": {
+    "label": "Бензольное кольцо",
+    "svg": "benzene.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "plus": {
+    "label": "Увеличить заряд",
+    "svg": "plus.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "minus": {
+    "label": "Уменьшить заряд",
+    "svg": "minus.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "new": {
+    "label": "Очистить 2D-структуру",
+    "svg": "new.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "open": {
+    "label": "Открыть 2D-структуру",
+    "svg": "open.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "save": {
+    "label": "Сохранить структуру",
+    "svg": "save.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "undo": {
+    "label": "Отменить · Ctrl+Z",
+    "svg": "undo.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "redo": {
+    "label": "Вернуть · Ctrl+Y",
+    "svg": "redo.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "clean": {
+    "label": "Выровнять",
+    "svg": "clean.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "fit": {
+    "label": "Вписать рисунок",
+    "svg": "fit.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "zoom_in": {
+    "label": "Увеличить",
+    "svg": "zoom_in.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "zoom_out": {
+    "label": "Уменьшить",
+    "svg": "zoom_out.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "smiles": {
+    "label": "Импорт SMILES",
+    "svg": "smiles.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "export": {
+    "label": "Экспорт изображения SVG / PNG",
+    "svg": "export.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "from3d": {
+    "label": "Получить 2D из текущей 3D-геометрии",
+    "svg": "from3d.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "to3d": {
+    "label": "Экспорт в 3D",
+    "svg": "to3d.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "element": {
+    "label": "Группы",
+    "svg": "element.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "charge_numbers": {
+    "label": "Числа зарядов",
+    "svg": "charge_numbers.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "charge_colors": {
+    "label": "Цвета зарядов",
+    "svg": "charge_colors.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "dipole_overlay": {
+    "label": "Вектор диполя",
+    "svg": "dipole_overlay.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "bond_length": {
+    "label": "Изменение связи: выбрать 2 атома",
+    "svg": "bond_length.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "bond_angle": {
+    "label": "Изменение угла: выбрать 3 атома",
+    "svg": "bond_angle.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "dihedral": {
+    "label": "Изменение двухгранного угла: выбрать 4 атома",
+    "svg": "dihedral.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_list": {
+    "label": "Список атомов",
+    "svg": "atom_list.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "ring3": {
+    "label": "Циклопропан",
+    "svg": "ring3.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "ring4": {
+    "label": "Циклобутан",
+    "svg": "ring4.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "ring5": {
+    "label": "Циклопентан",
+    "svg": "ring5.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "ring6": {
+    "label": "Циклогексан",
+    "svg": "ring6.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "ring7": {
+    "label": "Циклогептан",
+    "svg": "ring7.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "ring8": {
+    "label": "Циклооктан",
+    "svg": "ring8.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_C": {
+    "label": "Элемент C",
+    "svg": "atom_C.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_N": {
+    "label": "Элемент N",
+    "svg": "atom_N.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_O": {
+    "label": "Элемент O",
+    "svg": "atom_O.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_S": {
+    "label": "Элемент S",
+    "svg": "atom_S.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_P": {
+    "label": "Элемент P",
+    "svg": "atom_P.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_F": {
+    "label": "Элемент F",
+    "svg": "atom_F.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_Cl": {
+    "label": "Элемент Cl",
+    "svg": "atom_Cl.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_Br": {
+    "label": "Элемент Br",
+    "svg": "atom_Br.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_H": {
+    "label": "Элемент H",
+    "svg": "atom_H.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_B": {
+    "label": "Элемент B",
+    "svg": "atom_B.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "cyclopentadiene": {
+    "label": "Циклопентадиен: 5-членный цикл с двумя двойными связями",
+    "svg": "cyclopentadiene.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "copy": {
+    "label": "Копировать выделенный фрагмент · Ctrl+C / Ctrl+С",
+    "svg": "copy.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "paste": {
+    "label": "Вставить фрагмент · Ctrl+V / Ctrl+М",
+    "svg": "paste.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "radical": {
+    "label": "Радикальная точка",
+    "svg": "radical.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "chain": {
+    "label": "Рисовать алифатическую цепь · Shift — следовать за мышью",
+    "svg": "chain.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "expand": {
+    "label": "Раскрыть сокращённые группы в выделении",
+    "svg": "expand.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "move3d": {
+    "label": "Перемещение выбранных атомов",
+    "svg": "move3d.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "orbit3d": {
+    "label": "Вращение камеры",
+    "svg": "orbit3d.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "connect": {
+    "label": "Связать два выбранных атома",
+    "svg": "connect.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "disconnect": {
+    "label": "Удалить связь между выбранными атомами",
+    "svg": "disconnect.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "hydrogens": {
+    "label": "Достроить водороды",
+    "svg": "hydrogens.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "perceive": {
+    "label": "Связность по расстояниям",
+    "svg": "perceive.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "orders": {
+    "label": "Распознать порядки связей",
+    "svg": "orders.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "project": {
+    "label": "Добавить геометрию в проект",
+    "svg": "project.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "calculate": {
+    "label": "Передать геометрию к расчёту",
+    "svg": "calculate.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "check": {
+    "label": "Проверить структуру",
+    "svg": "check.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "freeze": {
+    "label": "Зафиксировать выбранные атомы",
+    "svg": "freeze.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "unfreeze": {
+    "label": "Освободить выбранные атомы",
+    "svg": "unfreeze.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "component": {
+    "label": "Выбрать молекулу",
+    "svg": "component.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "all": {
+    "label": "Выбрать все атомы",
+    "svg": "all.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "side": {
+    "label": "Выбрать сторону связи",
+    "svg": "side.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "translate": {
+    "label": "Сдвинуть выбранное",
+    "svg": "translate.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "rotate": {
+    "label": "Повернуть выбранное",
+    "svg": "rotate.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "apply": {
+    "label": "Применить",
+    "svg": "apply.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "stop": {
+    "label": "Отменить подготовку",
+    "svg": "stop.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "labels": {
+    "label": "Метки атомов",
+    "svg": "labels.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "aromatic3d": {
+    "label": "Порядок связи 1.5 (3D)",
+    "svg": "aromatic3d.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "xy": {
+    "label": "Вид XY",
+    "svg": "xy.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "xz": {
+    "label": "Вид XZ",
+    "svg": "xz.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "yz": {
+    "label": "Вид YZ",
+    "svg": "yz.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "lasso": {
+    "label": "Лассо · Shift добавить, Ctrl вычесть",
+    "svg": "lasso.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "pivot": {
+    "label": "Точка вращения · щелчок по атому или холсту",
+    "svg": "pivot.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "join": {
+    "label": "Склеить фрагменты",
+    "svg": "join.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "label": {
+    "label": "Метка: элемент или сокращённая группа",
+    "svg": "label.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "periodic": {
+    "label": "Таблица элементов",
+    "svg": "periodic.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "surface": {
+    "label": "Поверхность",
+    "svg": "surface.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "potential": {
+    "label": "Потенциал",
+    "svg": "potential.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "position": {
+    "label": "Положение",
+    "svg": "position.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "energy": {
+    "label": "Энергия",
+    "svg": "energy.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "save_png": {
+    "label": "Сохранить в PNG",
+    "svg": "save_png.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "atom_numbers": {
+    "label": "Номера атомов",
+    "svg": "atom_numbers.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "settings": {
+    "label": "Параметры",
+    "svg": "settings.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "result_nmr": {
+    "label": "ЯМР-спектр",
+    "svg": "result_nmr.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "result_epr": {
+    "label": "ЭПР",
+    "svg": "result_epr.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "result_charges": {
+    "label": "Заряды и диполь",
+    "svg": "result_charges.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "result_optimization": {
+    "label": "Результаты оптимизации",
+    "svg": "result_optimization.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "result_fields": {
+    "label": "Молекулярные изоповерхности",
+    "svg": "result_fields.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "result_ir": {
+    "label": "ИК-спектр",
+    "svg": "result_ir.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "result_uv": {
+    "label": "УФ-спектр",
+    "svg": "result_uv.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "polymer_import": {
+    "label": "Импорт звена",
+    "svg": "polymer_import.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "polymer_rules": {
+    "label": "Правила сборки",
+    "svg": "polymer_rules.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "polymer_series": {
+    "label": "Полимерный ряд",
+    "svg": "polymer_series.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "polymer_torsion": {
+    "label": "Межзвенные торсионы",
+    "svg": "polymer_torsion.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "polymer_mm": {
+    "label": "Молекулярная механика",
+    "svg": "polymer_mm.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_soc": {
+    "label": "Матрица SOC",
+    "svg": "photo_soc.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_isc": {
+    "label": "ISC",
+    "svg": "photo_isc.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_risc": {
+    "label": "RISC",
+    "svg": "photo_risc.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_ic": {
+    "label": "Внутренняя конверсия",
+    "svg": "photo_ic.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_ci": {
+    "label": "Коническое пересечение",
+    "svg": "photo_ci.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_mecp": {
+    "label": "MECP",
+    "svg": "photo_mecp.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_gs": {
+    "label": "Оптимизация основного состояния",
+    "svg": "photo_gs.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_es": {
+    "label": "Оптимизация возбуждённого состояния",
+    "svg": "photo_es.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_fluor": {
+    "label": "Флуоресценция",
+    "svg": "photo_fluor.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_phosp": {
+    "label": "Фосфоресценция",
+    "svg": "photo_phosp.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_plan": {
+    "label": "Фотофизический план",
+    "svg": "photo_plan.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_states": {
+    "label": "Электронные состояния",
+    "svg": "photo_states.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_rates": {
+    "label": "Сеть переходов и кинетика",
+    "svg": "photo_rates.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_tasks": {
+    "label": "Этапы исследования",
+    "svg": "photo_tasks.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "photo_spectrum": {
+    "label": "Фотофизические спектры",
+    "svg": "photo_spectrum.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "nav_menu": {
+    "label": "Рабочие режимы",
+    "svg": "nav_menu.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "app_menu": {
+    "label": "Проект и приложение",
+    "svg": "app_menu.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_angle": {
+    "label": "angle",
+    "svg": "studio_angle.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_arrow": {
+    "label": "arrow",
+    "svg": "studio_arrow.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_axis": {
+    "label": "axis",
+    "svg": "studio_axis.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_bond1": {
+    "label": "bond1",
+    "svg": "studio_bond1.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_bond2": {
+    "label": "bond2",
+    "svg": "studio_bond2.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_bond3": {
+    "label": "bond3",
+    "svg": "studio_bond3.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_box": {
+    "label": "box",
+    "svg": "studio_box.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_calc": {
+    "label": "calc",
+    "svg": "studio_calc.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_check": {
+    "label": "check",
+    "svg": "studio_check.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_close": {
+    "label": "close",
+    "svg": "studio_close.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_dihedral": {
+    "label": "dihedral",
+    "svg": "studio_dihedral.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_eraser": {
+    "label": "eraser",
+    "svg": "studio_eraser.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_expand": {
+    "label": "expand",
+    "svg": "studio_expand.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_eye": {
+    "label": "eye",
+    "svg": "studio_eye.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_file": {
+    "label": "file",
+    "svg": "studio_file.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_fit": {
+    "label": "fit",
+    "svg": "studio_fit.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_gear": {
+    "label": "gear",
+    "svg": "studio_gear.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_hydrogen": {
+    "label": "hydrogen",
+    "svg": "studio_hydrogen.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_lasso": {
+    "label": "lasso",
+    "svg": "studio_lasso.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_list": {
+    "label": "list",
+    "svg": "studio_list.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_lock": {
+    "label": "lock",
+    "svg": "studio_lock.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_move": {
+    "label": "move",
+    "svg": "studio_move.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_nodes": {
+    "label": "nodes",
+    "svg": "studio_nodes.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_open": {
+    "label": "open",
+    "svg": "studio_open.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_optimize": {
+    "label": "optimize",
+    "svg": "studio_optimize.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_orbit": {
+    "label": "orbit",
+    "svg": "studio_orbit.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_periodic": {
+    "label": "periodic",
+    "svg": "studio_periodic.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_pin": {
+    "label": "pin",
+    "svg": "studio_pin.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_plus": {
+    "label": "plus",
+    "svg": "studio_plus.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_pointer": {
+    "label": "pointer",
+    "svg": "studio_pointer.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_project": {
+    "label": "project",
+    "svg": "studio_project.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_redo": {
+    "label": "redo",
+    "svg": "studio_redo.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_ruler": {
+    "label": "ruler",
+    "svg": "studio_ruler.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_save": {
+    "label": "save",
+    "svg": "studio_save.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_smiles": {
+    "label": "smiles",
+    "svg": "studio_smiles.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "studio_undo": {
+    "label": "undo",
+    "svg": "studio_undo.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_more": {
+    "label": "more",
+    "svg": "mol_more.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_fit": {
+    "label": "fit",
+    "svg": "mol_fit.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_view": {
+    "label": "view",
+    "svg": "mol_view.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_axisx": {
+    "label": "axisx",
+    "svg": "mol_axisx.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_axisy": {
+    "label": "axisy",
+    "svg": "mol_axisy.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_axisz": {
+    "label": "axisz",
+    "svg": "mol_axisz.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_home": {
+    "label": "home",
+    "svg": "mol_home.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_render": {
+    "label": "render",
+    "svg": "mol_render.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_number": {
+    "label": "number",
+    "svg": "mol_number.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_png": {
+    "label": "png",
+    "svg": "mol_png.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "mol_caret": {
+    "label": "caret",
+    "svg": "mol_caret.svg",
+    "sizes": [
+      16,
+      20,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  }
+}

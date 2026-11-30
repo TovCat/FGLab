@@ -1,0 +1,13 @@
+{
+  "version": "0.8.0",
+  "compiled_at": "2026-11-30",
+  "gui": "PySide6 / Qt",
+  "engine": "ORCA external",
+  "release_status": "release",
+  "base_version": "0.8.0-112",
+  "launcher_version": "0.8.0",
+  "native_launcher_recompiled": false,
+  "native_launcher_version_resources_updated": true,
+  "native_windows_execution_verified": false,
+  "hardware_GPU_verified": false
+}

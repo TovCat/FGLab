@@ -1,0 +1,14 @@
+Frequency-scale numeric data attribution
+
+D. S. Tikhonov et al., ChemPhysChem 25, e202400547 (2024).
+DOI 10.1002/cphc.202400547; article licensed CC BY 4.0.
+https://creativecommons.org/licenses/by/4.0/
+The numeric Table 1 absolute uniform fits have been transcribed into JSON.
+No article prose or figures are redistributed. Changes: JSON representation;
+separate ZPE estimates and transfer rules are FGLab additions, not fits by the authors.
+
+UMN Frequency Scale Factors v5, 22 July 2021:
+https://comp.chem.umn.edu/freqscale/
+https://comp.chem.umn.edu/freqscale/210722_Database_of_Freq_Scale_Factors_v5.pdf
+Selected numeric factors and reduced-model F/ZPE relation attributed in each record.
+No table PDF or source prose is redistributed. Profile/basis transfers are marked estimates.

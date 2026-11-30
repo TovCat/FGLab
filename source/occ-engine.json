@@ -1,0 +1,35 @@
+{
+  "engine": "OCC",
+  "version": "0.9.5",
+  "license": "LGPL-3.0-or-later",
+  "unmodified": true,
+  "binary_url": "https://github.com/peterspackman/occ/releases/download/v0.9.5/occ-0.9.5-windows-x86_64.tar.xz",
+  "binary_archive_sha256": "578e00ad7f7a01568add28788f8636c7bcef74a0ce5d726fb55f2dae7bf45e9b",
+  "binary_sha256": "b632a4aa8cc6cc423fcbb55c4cfbd986258dc24bc72e02b9284eb808f96024d5",
+  "source_url": "https://github.com/peterspackman/occ/tree/v0.9.5",
+  "source_archive_sha256": "c152b3fe78bae05016b1629593c0c6b220b3978277ebad59b06a820eb9ef7207",
+  "source_delivery": "SurfaceLab-0.3.0-OCC-sources.zip",
+  "bridge": "subprocess CLI + embedded Lua; no changes to OCC",
+  "models": {
+    "CE-B3LYP": {
+      "method": "b3lyp",
+      "basis": "6-31g**",
+      "scales": [
+        1.0573,
+        0.7399,
+        0.8708,
+        0.6177
+      ]
+    },
+    "CE-HF": {
+      "method": "hf",
+      "basis": "3-21g",
+      "scales": [
+        1.019,
+        0.651,
+        0.901,
+        0.811
+      ]
+    }
+  }
+}
