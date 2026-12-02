@@ -12,25 +12,23 @@ def tool_groups(counts, height):
     if not counts:
         return [], 153, 3
     height = max(minimum_height(len(counts)), int(height))
-    columns = 3
     margin, header, gap, row_gap = 10, 18, 13, 4
-    normal_min = 2 * margin + len(counts) * (header + 36) + (len(counts) - 1) * gap
-    if height < normal_min:
-        columns = max(3, max(counts))
-        margin, header, gap, row_gap = 5, 14, 4, 2
+    def fit(cols):
+        return 2*margin+sum(group_height(n,cols) for n in counts)+(len(counts)-1)*gap
+    def group_height(count, cols):
+        rows = ceil(count / cols)
+        return header + rows*36 + max(0,rows-1)*row_gap
+    limit=max(counts)
+    # First try the normal spacing for each width; switch to compact spacing
+    # only if even the widest normal one-row layout cannot fit.
+    if fit(limit)>height:margin,header,gap,row_gap=5,14,4,2
+    columns=next(c for c in range(1,limit+1) if fit(c)<=height)
 
-    def group_height(count):
-        rows = ceil(count / columns)
-        return header + rows * 36 + max(0, rows - 1) * row_gap
-
-    while 2 * margin + sum(map(group_height, counts)) + (len(counts) - 1) * gap > height:
-        columns += 1
-
-    width = 47 * columns + 12
+    width = max(105,47*columns+12)
     top = margin
     groups = []
     for index, count in enumerate(counts):
-        end = top + group_height(count)
+        end = top + group_height(count,columns)
         groups.append(dict(
             heading=(11, top + (2 if header == 18 else 0), width - 22, 12),
             buttons=[(8 + i % columns * 47, top + header + i // columns * (36 + row_gap), 43, 36)

@@ -26,7 +26,7 @@ def separator(row):
 class ViewportEdge(QWidget):
     """Paint only card edges; never mask or recreate a native GL context."""
     def __init__(self,viewport):
-        super().__init__(viewport);self.fill='#151a22';self.edge='#dfe6e6';self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        super().__init__(viewport);self.fill='#151a22';self.edge='#dfe6e6';self.square_right=False;self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         if hasattr(viewport,'allocationChanged'):viewport.allocationChanged.connect(self.allocate)
         else:viewport.installEventFilter(self)
         if hasattr(viewport,'framePrepared'):viewport.framePrepared.connect(self.raise_)
@@ -37,5 +37,6 @@ class ViewportEdge(QWidget):
     def allocate(self):self.setGeometry(self.parentWidget().rect());self.raise_();self.update()
     def paintEvent(self,event):
         painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        rect=QRectF(self.rect()).adjusted(.5,.5,-.5,-.5);rounded=QPainterPath();rounded.addRoundedRect(rect,9,9);outside=QPainterPath();outside.addRect(QRectF(self.rect()))
+        rect=QRectF(self.rect()).adjusted(.5,.5,-.5,-.5);from .view_toolbar import corner_path
+        rounded=corner_path(rect,(9,0,0,9) if self.square_right else (9,9,9,9));outside=QPainterPath();outside.addRect(QRectF(self.rect()))
         painter.fillPath(outside.subtracted(rounded),QColor(self.fill));painter.setPen(QPen(QColor(self.edge),1));painter.drawPath(rounded)

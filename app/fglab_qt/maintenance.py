@@ -99,7 +99,9 @@ class Maintenance(QObject):
             finally:dialog.deleteLater()
             if self.closed or not w.idle() or w.local_busy() or w._project_switching:return
             if not w.drawing.can_close() or not w.geometry.confirm_discard():return
-            self.run({'operation':'update','plan':plan,'owner_pid':os.getpid()})
+            from fglab_core.gui_themes import palette
+            colors=palette(w.preferences);colors['brandInk']=colors['wordmark']
+            self.run({'operation':'update','plan':dict(plan,theme=colors),'owner_pid':os.getpid()})
         finally:
             self.plan=None;self.checkChanged.emit()
     def close(self):

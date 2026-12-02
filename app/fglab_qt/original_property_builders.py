@@ -35,11 +35,11 @@ class OriginalPropertyBuilders:
         self.field(self.basic, 'Схема зарядов', 'charge_method', {'chelpg': 'CHELPG', 'mbis': 'MBIS'})
         chelpg = lambda: self.vars['charge_method'].get() == 'chelpg'
         mbis = lambda: self.vars['charge_method'].get() == 'mbis'
-        g = self.group(self.advanced, 'CHELPG')
+        g = self.group(self.basic, 'CHELPG')
         self.charge_groups = {'chelpg': g}
         for title, key, options in [('Шаг сетки, Å', 'chelpg_step_a', None), ('Запас сетки RMax, Å', 'chelpg_overage_a', None), ('Радиусы исключения', 'chelpg_radii', ['BW', 'COSMO']), ('Воспроизводить диполь', 'chelpg_dipole', None)]:
             self.field(g, title, key, options, chelpg)
-        g = self.group(self.advanced, 'MBIS')
+        g = self.group(self.basic, 'MBIS')
         self.charge_groups['mbis'] = g
         self.field(g, 'Допуск зарядов', 'mbis_d_convergence', when=mbis, tip='ORCA MBIS_CHARGETHRESH.')
         self.field(g, 'Атомные мультиполи в output', 'mbis_largeprint', when=mbis, tip='MBIS_LARGEPRINT: диполи, квадруполи, октуполи и радиальный момент сохраняются в orca.out.')
@@ -151,13 +151,18 @@ class OriginalPropertyBuilders:
         self.field(self.basic, 'Метод', 'reorganization_method', {'four_point': 'Four-Point · газ', 'four_point_crystal': 'Four-Point · поле кристалла', 'huang_rhys': 'Huang–Rhys · газ'}, changed=self.rebuild)
         embedded = lambda: self.vars['reorganization_method'].get() == 'four_point_crystal'
         hr = lambda: self.vars['reorganization_method'].get() == 'huang_rhys'
-        if embedded():
-            self.file_choice(self.basic, 'CIF окружения', 'embedding_cif', 'CIF (*.cif)')
         g = self.basic if self.book is not None else self.group(self.advanced, 'Заряженные состояния')
         self.carriers(g)
-        g = self.group(self.advanced, 'Фиксированное окружение')
-        for title, key, options in [('Блок CIF', 'embedding_block', None), ('Молекула (индекс от 0)', 'embedding_central', None), ('Радиус, Å', 'embedding_cutoff_a', None), ('Заряды окружения', 'embedding_charge_method', ['chelpg', 'mbis', 'mulliken', 'lowdin'])]:
-            self.field(g, title, key, options, embedded)
+        if embedded():
+            g = self.group(self.basic, 'Фиксированное окружение')
+            if self.book is not None:
+                from .wizard_embedding import setup
+                setup(self,g)
+            else:
+                self.file_choice(g, 'CIF окружения', 'embedding_cif', 'CIF (*.cif)')
+                self.field(g, 'Молекула (индекс от 0)', 'embedding_central')
+            self.field(g, 'Радиус окружения, Å', 'embedding_cutoff_a')
+            self.field(g, 'Заряды окружения', 'embedding_charge_method', ['chelpg', 'mbis', 'mulliken', 'lowdin'])
         if hr():
             g = self.group(self.advanced, 'Huang–Rhys')
             self.field(g, 'Гессиан', 'frequency_method', {'analytic': 'Аналитический', 'numerical': 'Численный'})
@@ -167,9 +172,11 @@ class OriginalPropertyBuilders:
 
     def build_ir(self):
         self.field(self.basic, 'Гессиан', 'frequency_method', {'analytic': 'Аналитический · Freq', 'numerical': 'Численный · NumFreq'})
-        self.field(self.basic, 'Автоматический масштаб частот', 'frequency_scale_auto')
-        self.field(self.basic, 'ИК · коэффициент', 'frequency_scale', when=lambda: not self.vars['frequency_scale_auto'].get())
-        self.field(self.basic, 'Термохимия · коэффициент', 'thermochemistry_scale', when=lambda: not self.vars['frequency_scale_auto'].get())
+        if not self.vars['frequency_scale_mode'].get():self.vars['frequency_scale_mode'].set('auto' if self.vars['frequency_scale_auto'].get() else 'manual')
+        self.field(self.basic, 'Масштабирование частот', 'frequency_scale_mode', {'auto':'Авто','manual':'Вручную','off':'Без масштабирования'},
+                   changed=lambda:self.vars['frequency_scale_auto'].set(self.vars['frequency_scale_mode'].get()=='auto'))
+        self.field(self.basic, 'ИК · коэффициент', 'frequency_scale', when=lambda: self.vars['frequency_scale_mode'].get()=='manual')
+        self.field(self.basic, 'Термохимия · коэффициент', 'thermochemistry_scale', when=lambda: self.vars['frequency_scale_mode'].get()=='manual')
         self.scaling_caption(self.basic)
         self.field(self.basic, 'Рассчитать ΔG° образования', 'ir_thermochemistry', changed=self.fix_formation_state)
         self.frequency(self.advanced, thermo=True)
@@ -204,7 +211,7 @@ class OriginalPropertyBuilders:
         g = self.basic
         self.field(g, 'Своя начальная координата', 'pes_custom_start', changed=self.fill_start)
         self.field(g, 'Начало, ' + unit, 'pes_start_value', when=lambda: self.vars['pes_custom_start'].get())
-        # Continue to honour stored scan controls; the range is now start + steps × increment.
+        self.scan_preview(self.basic)
 
     def build_nmr(self):
         self.field(self.basic, 'Ядра', 'nmr_nuclei', {'H': '¹H', 'C': '¹³C', 'HC': '¹H + ¹³C'})
@@ -240,16 +247,16 @@ class OriginalPropertyBuilders:
 
 def vibronic(f):
     v = f.vars
-    main, method, shape = f.pages(f.basic, ['Спектр', 'PES / моды', 'Контур'])
+    main,method,advanced,shape=f.pages(f.basic,['Спектр','PES / моды','PES / энергия','Контур'])
     g = f.group(main, 'ORCA ESD')
-    presets = f.row(g)
 
     def preset(method):
         for key, value in {'esd_method': method, 'esd_usej': method == 'AH', 'esd_samefreq': method != 'AH', 'esd_doht': False}.items():
             v[key].set(value)
-        f.rebuild()
-    for label, m in [('Быстрый · VG', 'VG'), ('Баланс · AHAS', 'AHAS'), ('Подробный · AH', 'AH')]:
-        f.action(presets, label, lambda m=m: preset(m))
+        f.refresh();f.changed.emit()
+    from .wizard_widgets import SegmentedChoice
+    f.preset_segments=SegmentedChoice([('VG','Быстрый · VG'),('AHAS','Баланс · AHAS'),('AH','Подробный · AH')],equal=True,compact=True)
+    f.preset_segments.changed.connect(preset);f.add_control(g,f.preset_segments,wide=True)
     for title, key, options in [('Тип спектра', 'esd_spectrum', {'abs': 'Поглощение S₀ → Sₙ', 'fluor': 'Флуоресценция Sₙ → S₀', 'both': 'Поглощение и флуоресценция'}), ('TDA (без флага — TDDFT)', 'tda', None), ('Singlet NRoots', 'esd_roots', None), ('Корни поглощения', 'esd_states', None), ('Корень флуоресценции', 'esd_fluor_root', None), ('Минимизировать S₀ на этом уровне', 'esd_gs_optimize', None), ('Herzberg–Teller (FC+HT)', 'esd_doht', None), ('Температура, K (0 разрешён)', 'esd_temp_k', None), ('Совместимые нативные стадии из кэша', 'esd_reuse', None)]:
         f.field(g, title, key, options)
     g = f.group(method, 'Поверхность и координаты')
@@ -262,7 +269,7 @@ def vibronic(f):
     g = f.group(shape, 'Ширина и диапазон · см⁻¹')
     for title, key, options in [('Форма линии', 'esd_lines', ['DELTA', 'LORENTZ', 'GAUSS', 'VOIGT']), ('Лоренц FWHM', 'esd_lorentz_fwhm_cm1', None), ('Гаусс FWHM', 'esd_gauss_fwhm_cm1', None), ('Нижняя граница', 'esd_min_cm1', None), ('Верхняя граница', 'esd_max_cm1', None), ('Спектральный шаг SPECRES', 'esd_resolution_cm1', None), ('Ось при открытии', 'esd_unit', ['WN', 'EV', 'NM'])]:
         f.field(g, title, key, options)
-    derivatives, grid, advanced = f.pages(f.advanced, ['Производные', 'Сетка / контроль', 'PES / энергия'])
+    derivatives,grid=f.pages(f.advanced,['Производные','Сетка / контроль'])
     g = f.group(derivatives, 'HT / response')
     for title, key, options in [('Быстрые производные FASTDER', 'esd_fastder', None), ('Центральные разности', 'esd_centraldiff', None), ('sTDA для производных', 'esd_stda', None), ('Смещение DELQ', 'esd_delq', None), ('Проверять сходимость производных', 'esd_convder', None), ('Печатать HT-производные PRINTVIB', 'esd_printvib', None)]:
         f.field(g, title, key, options)

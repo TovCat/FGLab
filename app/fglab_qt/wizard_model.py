@@ -9,6 +9,19 @@ from fglab_core.molecule_settings import MoleculeSettings
 from fglab_core.molecule_workflow import PROPERTIES, THEORY_KEYS, build, descriptions, input_previews
 
 
+from fglab_core.orca_defaults import KEYWORDS
+
+
+def new_draft():
+    return dict(MoleculeSettings().to_dict(),orca_defaults=sorted(KEYWORDS))
+
+
+def inherited_theory(data, source):
+    data.update({key: source[key] for key in THEORY_KEYS})
+    data['orca_defaults']=sorted((set(data.get('orca_defaults',()))-set(THEORY_KEYS)) |
+                                  (set(source.get('orca_defaults',())) & set(THEORY_KEYS)))
+
+
 def kind(instance):
     return instance.split('__', 1)[0]
 
@@ -32,7 +45,7 @@ class WizardModel:
             self.default_resources = dict(resources)
         self.geometry['charge'] = snapshot['charge']
         self.geometry['multiplicity'] = snapshot['multiplicity']
-        self.update_spin(force=True)
+        self.update_spin()
 
     def molecule(self):
         from geometry_editor.model import Molecule as EditorMolecule
@@ -63,6 +76,15 @@ class WizardModel:
                 if force or str(data[key]) in ('1', '2') or not compatible(n + delta, data[key]):
                     data[key] = 1 + (n + delta) % 2
 
+    def epr_available(self):
+        from fglab_core.molecule_spin import electron_count,compatible
+        if not self.snapshot:return False
+        try:
+            count=electron_count([a['element'] for a in self.snapshot['atoms']],self.geometry['charge'])
+            mult=self.geometry['multiplicity']
+            return compatible(count,mult) and int(mult)>1
+        except (ValueError,TypeError):return False
+
     def advice(self, instance=None, profile=None):
         from fglab_core.theory_recommendations import recommend
         geometry = self.geometry_settings(profile) if instance and self.optimize else None
@@ -73,7 +95,7 @@ class WizardModel:
                          preference=self.preferences.get(instance or 'geometry', 'balanced'))
 
     def geometry_settings(self, profile=None):
-        base = MoleculeSettings().to_dict()
+        base = new_draft()
         base.update(self.advice(profile=profile)['settings'])
         if (self.optimize or self.allow_initial_theory) and self.custom_geometry:
             base.update(deepcopy(self.geometry))
@@ -89,7 +111,7 @@ class WizardModel:
         return dict(source, memory_gb=int(source['cores']) * float(source['memory_per_core_mb']) / 1024)
 
     def add(self, property_kind):
-        if property_kind not in PROPERTIES:
+        if property_kind not in PROPERTIES or property_kind=='epr' and not self.epr_available():
             raise ValueError('Свойство отсутствует в каталоге.')
         instance = property_kind
         i = 1
@@ -97,7 +119,7 @@ class WizardModel:
             i += 1
             instance = f'{property_kind}__{i}'
         # A duplicate is an independent default draft, never another row's dict.
-        self.properties[instance] = MoleculeSettings().to_dict()
+        self.properties[instance] = new_draft()
         self.custom[instance] = True
         self.targets[instance] = 'optimized' if self.optimize else 'initial'
         self.requested.append(instance)
@@ -152,7 +174,7 @@ class WizardModel:
         for instance in self.requested:
             data = deepcopy(self.properties[instance])
             if not self.custom[instance] and self.optimize:
-                data.update({key: geometry[key] for key in THEORY_KEYS})
+                inherited_theory(data,geometry)
             target = self.targets[instance] if self.optimize else 'initial'
             rows.append({'id': kind(instance), 'instance_id': instance,
                          'settings': data, 'geometry_target': target})
@@ -192,12 +214,14 @@ class WizardModel:
                 'recommendation_seeds': deepcopy(self.recommendation_seeds)}
 
     def restore(self, data):
-        defaults = MoleculeSettings().to_dict()
+        defaults = new_draft()
+        def stored(values):
+            return dict(defaults,orca_defaults=values.get('orca_defaults',[]),**{k:v for k,v in values.items() if k!='orca_defaults'})
         self.optimize = data.get('geometry_mode') == 'optimize'
         self.custom_geometry = bool(data.get('custom_geometry', False))
-        self.geometry = dict(defaults, **data.get('geometry_settings', {}))
+        self.geometry = stored(data['geometry_settings']) if data.get('geometry_settings') else new_draft()
         self.geometry_draft = deepcopy(data.get('geometry_custom_draft', {}))
-        self.properties = {k: dict(defaults, **v) for k, v in data.get('properties', {}).items() if kind(k) in PROPERTIES}
+        self.properties = {k: stored(v) for k, v in data.get('properties', {}).items() if kind(k) in PROPERTIES}
         self.requested = [k for k in data.get('requested', []) if kind(k) in PROPERTIES]
         for k in self.requested:
             self.properties.setdefault(k, deepcopy(defaults))

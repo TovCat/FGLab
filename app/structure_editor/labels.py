@@ -24,6 +24,21 @@ class Label:
     runs:list
     bounds:tuple
 
+def marker_position(angle,bounds,size):
+    lo,top,hi,bottom=bounds
+    # Radial anchor outside the chemical label, independent of the zoom.
+    dx,dy=float(np.cos(angle)),-float(np.sin(angle))
+    tx=(hi if dx>0 else -lo)/max(abs(dx),1e-8)
+    ty=(bottom if dy>0 else -top)/max(abs(dy),1e-8)
+    r=max(size*.50,min(tx,ty))+size*.38
+    return dx*r,dy*r
+
+def radical_points(atom,label,size):
+    if atom.radical_angle is None:
+        return [((label.bounds[2] if label else 5)+3+i*5,-size*.4) for i in range(atom.radicals)]
+    x,y=marker_position(atom.radical_angle,label.bounds if label else (-5,-5,5,5),size)
+    return [(x+i*5*np.sin(atom.radical_angle),y+i*5*np.cos(atom.radical_angle)) for i in range(atom.radicals)]
+
 def layout(s,ident,scale,details=None,measure=None):
     advance=measure or globals()['advance']
     a=s.atom(ident);size=font_size(scale);visible=s.visible_set if hasattr(s,'visible_set') else set(s.visible_ids);neighbours=[i for i in s.neighbours(ident) if i in visible]
@@ -55,10 +70,14 @@ def layout(s,ident,scale,details=None,measure=None):
             elif left:add(hydrogen,-width(a.element)/2-width(hydrogen))
             else:add(hydrogen,width(a.element)/2)
         label=a.element+('H'+(str(h) if h>1 else '') if h else '')
-    if charge:
+    if charge and a.charge_angle is None:
         right=max(x+advance(t,fs) for t,x,y,fs in runs);charge=(str(abs(charge)) if abs(charge)>1 else '')+('+' if charge>0 else '−');runs.append((charge,right+1,-size*.48,size*.73))
     lo=min(x for t,x,y,fs in runs)-3;hi=max(x+advance(t,fs) for t,x,y,fs in runs)+3
     top=min(y-size*.57 for t,x,y,fs in runs)-2;bottom=max(y+size*.5 for t,x,y,fs in runs)+2
+    if charge and a.charge_angle is not None:
+        x,y=marker_position(a.charge_angle,(lo,top,hi,bottom),size)
+        charge=(str(abs(charge)) if abs(charge)>1 else '')+('+' if charge>0 else '−')
+        runs.append((charge,x-advance(charge,size*.73)/2,y,size*.73))
     return Label(label,runs,(lo,top,hi,bottom))
 
 def cut(label,direction,maximum,offset=None):

@@ -158,6 +158,13 @@ def shapes(name, color=INK):
     raise KeyError(name)
 
 def svg(name, size=24, color=INK):
+    if name.startswith('studio_atom_') and 12<=size<=768:
+        from geometry_editor.element_names import ELEMENT_NAMES
+        symbol=name.removeprefix('studio_atom_')
+        if symbol in ELEMENT_NAMES:
+            return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24">'
+                    f'<rect x="2" y="2" width="20" height="20" rx="4" fill="none" stroke="{color}" stroke-width="1.5"/>'
+                    f'<text x="12" y="16" text-anchor="middle" fill="{color}" font-family="sans-serif" font-size="12" font-weight="600">{symbol}</text></svg>')
     if name not in LABELS or not 12 <= size <= 768:
         raise ValueError('Неизвестная пиктограмма или размер.')
     stroke = 1.7 if name.startswith('settings_') else 1.9 if name.startswith('mol_') else 1.7 if name.startswith('studio_') else 2.0 if size <= 16 else 1.75

@@ -13,7 +13,7 @@ def scene(folder,summary,stage,pair_id=None,component=None,show_normals=False):
     from matplotlib.colors import to_rgba
     folder=Path(folder);settings=summary['settings'];spheres=summary.get('sphere',[]);row=next((r for r in spheres if r['id']==pair_id),None);pair=next((r for r in summary.get('pairs',[]) if r['id']==pair_id),None)
     elements=list(summary['central_elements']);xyz=np.asarray(summary['central_xyz_a'],float);triangles=[];colors=[];mesh_normals=[];lines=[];line_colors=[]
-    records=summary.get('surface_records',{});central=summary['central'];level=settings['nf_rdg_level'];message=''
+    records=summary.get('surface_records',{});central=summary['central'];level=settings['nf_rdg_level'];message='';probe=None
     if stage in ('Сфера контактов','HS окружения'):
         for r in spheres:
             record=records[str(r['instance'])];elements+=record['elements'];xyz=np.vstack([xyz,np.array(record['xyz_a'])+r['translation_a']]);color='#288269' if r['retained'] else '#cf5353'
@@ -70,6 +70,7 @@ def scene(folder,summary,stage,pair_id=None,component=None,show_normals=False):
                 # Green at zero, blue negative, red positive; avoid implying energy.
                 ratio=np.clip(np.abs(values)/bound,0,1);neutral=np.array([.2,.78,.35]);rgba[:,:3]=neutral*(1-ratio[:,None])+np.where((values<0)[:,None],np.array([.1,.25,.95]),np.array([.95,.16,.12]))*ratio[:,None];rgba[:,3]=.8
                 triangles.append(t);colors.append(rgba.reshape(-1,3,4));mesh_normals.append(nn)
+                probe={'values':values.reshape(-1,3),'units':'e/bohr³'}
             message=f"RDG ≤ {level:g}; sign(λ₂)ρ в а.е.: синий < 0, зелёный ≈ 0, красный > 0. Компонент {component or 'все'}. "+('Пустая область при текущих отсечках.' if not len(t) else '')
     else:
         with np.load(folder/'central_hs.npz',allow_pickle=False) as m:vertices=m['vertices_a'];faces=m['faces'];t=vertices[faces];nn=m['vertex_normals'][faces]
@@ -78,17 +79,20 @@ def scene(folder,summary,stage,pair_id=None,component=None,show_normals=False):
             with np.load(folder/'environment.npz',allow_pickle=False) as e:external=e['xyz_a'];external_elements=e['elements'].tolist()
             from .surface_mesh import contact_distances
             values=contact_distances(t.reshape(-1,3),elements,xyz,external_elements,external);rgba=colormaps['bwr_r'](np.clip((values+.4)/1.2,0,1)).reshape(-1,3,4);rgba[:,:,3]=.8;message='Классическая HS w=0.5 · d_norm · исходная полная поверхность.'
+            probe={'values':values.reshape(-1,3),'units':'d_norm'}
         else:
             if stage=='Проекция димера':
                 if pair is None:raise InputError('Выберите рассчитанный димер.')
                 file=folder/pair['folder']/'projection_main.npz';message='NVI одного димера: зелёное — активная доля, серое — неактивная.'
             else:file=folder/'projection_union.npz';message='OR всех димеров: пересечения считаются один раз на общей квадратуре.'
             with np.load(file,allow_pickle=False) as m:fraction=m['face_fraction']
+            probe={'values':fraction,'units':''}
             rgba=np.tile([.72,.75,.77,.6],(len(t),1));rgba[:,:3]=rgba[:,:3]*(1-fraction[:,None])+np.array([.08,.7,.3])*fraction[:,None];rgba[:,3]=.45+.45*fraction
             if stage=='HS · local projection':
                 with np.load(file,allow_pickle=False) as m:
                     if 'face_q' not in m:raise InputError('Выберите весовую функцию local projection и повторите NVI.')
                     face_q=m['face_q']
+                probe={'values':face_q,'units':'e/bohr³'}
                 bound=max(float(np.max(abs(face_q))),1e-30);rgba=colormaps['bwr'](np.clip((face_q/bound+1)/2,0,1));rgba[:,3]=.45+.45*fraction
                 message=f'Local projection · Σq по димерам; синий < 0, красный > 0. Масштаб ±{bound:.4g} e/bohr³. Не энергия.'
             if show_normals:
@@ -99,4 +103,4 @@ def scene(folder,summary,stage,pair_id=None,component=None,show_normals=False):
     # A single mesh can have face or vertex colors, normalize both to vertex RGBA.
     final=[]
     for t,c in zip(triangles,colors):final.append(np.repeat(c[:,None,:],3,axis=1) if c.ndim==2 else c)
-    return {'elements':elements,'xyz_a':xyz,'triangles':np.concatenate(triangles) if triangles else np.empty((0,3,3)),'colors':np.concatenate(final) if final else np.empty((0,3,4)),'normals':np.concatenate(mesh_normals) if mesh_normals else np.empty((0,3,3)),'lines':np.asarray(lines).reshape(-1,2,3),'line_colors':np.asarray(line_colors).reshape(-1,4),'message':message}
+    return {'elements':elements,'xyz_a':xyz,'triangles':np.concatenate(triangles) if triangles else np.empty((0,3,3)),'colors':np.concatenate(final) if final else np.empty((0,3,4)),'normals':np.concatenate(mesh_normals) if mesh_normals else np.empty((0,3,3)),'lines':np.asarray(lines).reshape(-1,2,3),'line_colors':np.asarray(line_colors).reshape(-1,4),'message':message,'probe':probe}

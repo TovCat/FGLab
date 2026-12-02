@@ -456,8 +456,8 @@ class HirshfeldWorkspace(HirshfeldActions,ScientificPanel):
             self.preview.network_layer = network
             self.preview.hirshfeld_active = True
             self.select_preview()
-            triangles, colors, normals = self.layers.compose((self.folder, *self.mesh[:3], None))
-            self.preview.set_colored_surface(triangles, colors, normals, style='wireframe' if self.render_mode.get() == 'wireframe' else 'solid')
+            triangles, colors, normals, probe = self.layers.compose((self.folder, *self.mesh[:3], None))
+            self.preview.set_colored_surface(triangles, colors, normals, style='wireframe' if self.render_mode.get() == 'wireframe' else 'solid', probe=probe)
             sync_layers(self.preview)
             self.panel.figure = None
             record = self.selected_surface_record() or {'folder': str(self.folder)}

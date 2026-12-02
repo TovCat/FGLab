@@ -1,5 +1,5 @@
 """Qt geometry workspace sharing scientific models across CPU and OpenGL."""
-from .file_dialogs import get_open_file_name
+from .file_dialogs import get_open_file_name,get_save_file_name
 import numpy as np
 from .auxiliary_dialog import present
 from PySide6.QtCore import Qt,Signal,QTimer,QPointF
@@ -61,11 +61,12 @@ class GeometryWorkspace(QWidget):
         separator(modes);modes.addWidget(QLabel('Геометрия'))
         for n,title in [(2,'Длина'),(3,'Угол'),(4,'Торсион')]:
             b=QPushButton(title);b.setCheckable(True);b.setToolTip(title+' по выбранным атомам');b.clicked.connect(lambda checked=False,v=n:self.begin_internal(v));modes.addWidget(b);self.internal_buttons[n]=b
-        modes.addStretch();row=bar(38);row.addWidget(QLabel('Элемент'))
-        for symbol in ('C','N','O','S','P','F','Cl','Br'):
-            b=QPushButton(symbol);b.setFixedWidth(29);b.setCheckable(True);b.setToolTip('Рисовать '+symbol);b.clicked.connect(lambda checked=False,v=symbol:self.set_drawing_element(v));self.element_buttons[symbol]=b;row.addWidget(b)
-        import gemmi
-        self.more=more=QComboBox();more.setFixedSize(86,28);more.addItem('Другие');more.addItems([gemmi.Element(i).name for i in range(1,119)]);more.setToolTip('Элемент для рисования');more.activated.connect(lambda i:self.set_drawing_element(more.itemText(i)) if i else None);row.addWidget(more)
+        modes.addStretch();row=bar(40);row.addWidget(QLabel('Элемент'))
+        from fglab_core.preferences import DEFAULT_QUICK_ELEMENTS,MAX_QUICK_ELEMENTS
+        self.quick_elements=tuple((preferences or {}).get('quick_elements',DEFAULT_QUICK_ELEMENTS))[:MAX_QUICK_ELEMENTS]
+        self.element_bar=QWidget();self.element_row=QHBoxLayout(self.element_bar)
+        self.element_row.setContentsMargins(0,0,0,0);self.element_row.setSpacing(3)
+        row.addWidget(self.element_bar)
         self.periodic=QPushButton();self.periodic.setFixedSize(31,28);self.periodic.setToolTip('Таблица элементов');self.periodic.setProperty('studioRole','command');self.periodic.clicked.connect(self.periodic_table);row.addWidget(self.periodic);separator(row)
         self.state_fields={}
         for name,title in [('charge','Заряд'),('multiplicity','Мультиплетность')]:
@@ -84,7 +85,7 @@ class GeometryWorkspace(QWidget):
         caption=QHBoxLayout();heading=QLabel('СВОЙСТВА ГЕОМЕТРИИ');heading.setProperty('inspectorHeading',True);caption.addWidget(heading);fold=QPushButton('‹');fold.setFixedSize(31,30);self.fold_button=fold;fold.setToolTip('Скрыть инспектор');fold.clicked.connect(lambda:self.fold(True));caption.addWidget(fold);form.addRow(caption);heading_rule=QFrame();heading_rule.setFrameShape(QFrame.Shape.HLine);form.addRow(heading_rule);self.formula=QLabel('—');form.addRow(self.formula)
         divider=QFrame();divider.setFrameShape(QFrame.Shape.HLine);form.addRow(divider);atom_heading=QLabel('ВЫБРАННЫЙ АТОМ');atom_heading.setProperty('inspectorHeading',True);form.addRow(atom_heading)
         self.atom_label=QLabel('Нет выделения');form.addRow(self.atom_label)
-        self.element=ElementField();self.element.setFixedHeight(27);self.element.setToolTip('Элемент выбранного атома');self.element.editingFinished.connect(self.apply_element);form.addRow('Элемент',self.element);form.labelForField(self.element).setFixedWidth(47)
+        self.element=ElementField();self.element.setProperty('moleculeResultControl',True);self.element.setFixedHeight(27);self.element.setToolTip('Элемент выбранного атома');self.element.editingFinished.connect(self.apply_element);form.addRow('Элемент',self.element);form.labelForField(self.element).setFixedWidth(47)
         self.coords=[];coordinate_host=QWidget();coordinates=QGridLayout(coordinate_host);coordinates.setContentsMargins(0,0,0,0);coordinates.setHorizontalSpacing(5);coordinates.setVerticalSpacing(3)
         for index,name in enumerate(('X · Å','Y · Å','Z · Å')):
             label=QLabel(name);label.setProperty('coordinateCaption',True);coordinates.addWidget(label,0,index)
@@ -101,11 +102,15 @@ class GeometryWorkspace(QWidget):
         # Notices use the common application footer; the viewport keeps its
         # full height and the inspector can be restored from the canvas.
         self.status=QLabel(self);self.status.hide()
-        self.restore=QPushButton('Свойства',self.viewport);self.restore.move(12,12)
+        self.restore=QPushButton(self.viewport);self.restore.setFixedSize(30,29)
+        self.restore.setAccessibleName('Свойства геометрии')
+        self.viewport.allocationChanged.connect(self.place_restore);self.place_restore()
+        self.load_quick_elements(self.quick_elements)
+
         self.restore.setToolTip('Показать инспектор');self.restore.clicked.connect(lambda:self.fold(False));self.restore.hide()
 
         from .keyboard import CanvasShortcuts
-        self.shortcuts=CanvasShortcuts(self.viewport,{'Z':self.undo,'Y':self.redo,'S':self.save,'O':self.open,'N':self.new,'A':self.select_all},{'F':self.fit,Qt.Key.Key_Delete:self.delete_selected,Qt.Key.Key_Backspace:self.delete_selected},scope=self)
+        self.shortcuts=CanvasShortcuts(self.viewport,{'Z':self.undo,'Y':self.redo,'S':self.save,'C':self.copy_geometry,'O':self.open,'N':self.new,'A':self.select_all},{'F':self.fit,Qt.Key.Key_Delete:self.delete_selected,Qt.Key.Key_Backspace:self.delete_selected},scope=self)
         from .atom_table import AtomTable
         self.atom_dialog=AtomTable(self)
         self.set_order(1);self.set_drawing_element('C');self.refresh_inspector();self.set_mode('select')
@@ -136,7 +141,7 @@ class GeometryWorkspace(QWidget):
         for label in self.inspector.findChildren(QLabel):
             if label.property('coordinateCaption'):style(label,f"font-size:9px;color:{p['studioCoordinateLabel']};")
         for entry in self.coords:style(entry,f"background:{p['studioCoordinateField']};color:{p['studioCoordinateInk']};font-size:13px;padding:0px 5px;")
-        style(self.inspector,f"QWidget#geometryInspector {{background:{p['studioPanel']};border:1px solid {p['studioPanelBorder']};border-radius:9px;}}")
+        style(self.inspector,f"QWidget#geometryInspector {{background:{p['studioPanel']};border:1px solid {p['studioPanelBorder']};border-radius:9px;border-top-left-radius:0;border-bottom-left-radius:0;}}")
         glyphs={'select':'pointer','draw':'bond1','rectangle':'box','lasso':'lasso','move':'move','erase':'eraser','orbit':'orbit'}
         for mode,b in self.mode_buttons.items():
             b.setFixedSize({'select':78,'draw':92,'rectangle':76,'lasso':74,'move':87,'erase':81,'orbit':93}[mode],29);b.setProperty('studioRole','mode')
@@ -151,8 +156,16 @@ class GeometryWorkspace(QWidget):
         for line in self.findChildren(QFrame,'studioSeparator'):style(line,'background:'+p['studioSeparator']+';border:0;')
         self.periodic.setIcon(icon('studio_periodic',p['studioInk'],17,self.devicePixelRatioF()));self.fold_button.setIcon(icon('studio_expand',p['studioInk'],17,self.devicePixelRatioF()));self.fold_button.setText('')
         for entry in self.state_fields.values():style(entry,f"background:{p['studioField']};color:{p['studioFieldInk']};font-size:11px;padding:0px 3px;")
-        style(self.more,f"QComboBox {{background:{p['studioMoreField']};color:{p['studioMoreInk']};font-size:10px;padding:0px 6px;}} QComboBox QAbstractItemView {{background:{p['panel']};color:{p['ink']};selection-background-color:{p['selected']};selection-color:{p['ink']};}}")
-        style(self.element,f"QComboBox, QComboBox QLineEdit {{background:{p['studioField']};color:{p['studioFieldInk']};font-size:13px;padding:0px 7px;}} QComboBox QAbstractItemView {{background:{p['panel']};color:{p['ink']};selection-background-color:{p['selected']};selection-color:{p['ink']};}}")
+        style(self.restore,"QPushButton {background:#fff;border:1px solid #dce5e3;border-radius:7px;padding:0;} QPushButton:hover,QPushButton:focus {background:#eef4f2;} QPushButton:pressed {background:#dce9e4;}")
+        self.restore.setIcon(icon('studio_expand','#446069',17,self.devicePixelRatioF()))
+        self.viewport_edge.square_right=not self.inspector.isHidden()
+        self.viewport_edge.update()
+        style(self.element,f"QComboBox, QComboBox QLineEdit {{background:{p['studioField']};color:{p['studioFieldInk']};font-size:13px;padding:0px 7px;border:1px solid {p['studioFieldBorder']};}} QComboBox:focus:!on {{border-color:{p['studioFieldBorder']};}} QComboBox QAbstractItemView {{background:{p['panel']};color:{p['ink']};selection-background-color:{p['selected']};selection-color:{p['ink']};}}")
+        from .combo_style import bind
+        from PySide6.QtWidgets import QApplication
+        bind(self.element,QApplication.instance(),p,result_colors=dict(
+            paper=p['studioField'],border=p['studioFieldBorder'],ink=p['studioFieldInk'],
+            dim=p['disabled'],accent=p['accent'],hover=p['hover'],selected=p['selected'],panel=p['panel']))
         style(self.inspector.layout().labelForField(self.element),f"color:{p['studioLabel']};font-size:10px;")
         style_roles(self,p)
 
@@ -251,7 +264,6 @@ class GeometryWorkspace(QWidget):
         self.viewport.symbol=element(symbol)
         table=getattr(self,'periodic_dialog',None)
         if table is not None and table.isVisible():table.sync()
-        self.more.setCurrentIndex(0 if symbol in self.element_buttons else self.more.findText(symbol))
         self.set_mode('draw')
     def apply_state(self,name):
         if self._sync:return
@@ -334,10 +346,48 @@ class GeometryWorkspace(QWidget):
         except (ValueError,TypeError) as error:self.cancel_internal();self.failure(error)
 
     def context_menu(self,point):
-        menu=QMenu(self)
-        from .illustration import open_scene
-        menu.addAction('Импортировать',lambda:open_scene(self.viewport));self._scene_menu=menu
+        from .geometry_context import build
+        old=getattr(self,'_scene_menu',None)
+        if old is not None:old.close()
+        menu=build(self,point);self._scene_menu=menu
+        def closed():
+            if self._scene_menu is menu:self._scene_menu=None
+            menu.deleteLater()
+        menu.aboutToHide.connect(closed)
         menu.popup(self.viewport.mapToGlobal(point))
+
+    def copy_geometry(self):
+        from PySide6.QtWidgets import QApplication
+        import json
+        ids=set(self.viewport.selected)
+        if not ids:return
+        data=self.m.data();data['atoms']=[a for a in data['atoms'] if a['id'] in ids]
+        data['bonds']=[b for b in data['bonds'] if b['a'] in ids and b['b'] in ids]
+        if len(ids)!=len(self.m.atoms):
+            import gemmi
+            data['charge']=max(-100,min(100,sum(a['charge'] for a in data['atoms'])))
+            electrons=sum(gemmi.Element(a['element']).atomic_number for a in data['atoms'])-data['charge']
+            radicals=sum(a.get('radicals',0) for a in data['atoms'])
+            data['multiplicity']=1+(radicals if 0<=radicals<=min(98,electrons) and (electrons-radicals)%2==0 else max(0,electrons)%2)
+        data['auto_hydrogens']=[]
+        QApplication.clipboard().setText('FGLab-3D-Clipboard\n'+json.dumps(data,ensure_ascii=False))
+
+    def paste_geometry(self,text,kind,center):
+        import json
+        def read():
+            if kind=='3d':return Molecule.from_data(json.loads(text.strip().partition('\n')[2])),center
+            if kind=='mol':
+                from .structure_commands import molblock
+                molecule=molblock(text)
+                if molecule is None:raise ValueError('Не удалось прочитать структуру из буфера обмена.')
+                if molecule.GetNumConformers() and molecule.GetConformer().Is3D():
+                    return chemistry.from_rdkit(molecule,'Из буфера обмена'),center
+                from structure_editor.chemistry import from_rdkit,build_3d
+                return build_3d(from_rdkit(molecule,'Из буфера обмена').data())[0],center
+            from structure_editor.chemistry import build_3d
+            return build_3d(json.loads(text.strip().partition('\n')[2]))[0],center
+        self.request('paste',read)
+
     def delete_selected(self):
         if getattr(self.viewport,'editing_locked',False):return
         ids=[ident for ident in self.viewport.selected if ident in self.m.ids]
@@ -368,9 +418,51 @@ class GeometryWorkspace(QWidget):
         if existing is None:self.periodic_dialog=PeriodicTable(self)
         else:existing.sync()
         self.periodic_dialog.show()
+    def place_restore(self):
+        self.restore.move(max(0,self.viewport.width()-12-self.restore.width()),self.viewport.gesture_help.y()+self.viewport.gesture_help.height()+6)
     def fold(self,hide=True):
         self.inspector.setVisible(not hide);self.restore.setVisible(hide)
-        if hide:self.restore.raise_()
+        self.viewport_edge.square_right=not hide;self.viewport_edge.update()
+        if hide:self.place_restore();self.restore.raise_()
+
+    def load_quick_elements(self,symbols):
+        from .theme_binding import style_roles
+        from fglab_core.gui_themes import palette
+        self.quick_elements=tuple(symbols)
+        for button in self.element_buttons.values():
+            self.element_row.removeWidget(button);button.hide();button.deleteLater()
+        self.element_buttons={}
+        for symbol in self.quick_elements:
+            button=QPushButton(symbol);button.setFixedSize(29,28);button.setCheckable(True)
+            button.setProperty('studioRole','element');button.setToolTip('Рисовать '+symbol)
+            button.clicked.connect(lambda checked=False,v=symbol:self.set_drawing_element(v))
+            self.element_buttons[symbol]=button;self.element_row.addWidget(button)
+        style_roles(self.element_bar,palette(self.viewport.preferences));self.sync_tool_buttons()
+
+    def toggle_quick_element(self,symbol):
+        from fglab_core.preferences import MAX_QUICK_ELEMENTS
+        items=list(self.quick_elements)
+        if symbol in items:items.remove(symbol)
+        elif len(items)>=MAX_QUICK_ELEMENTS:
+            return False
+        else:items.append(symbol)
+        return self.save_quick_elements(items)
+
+    def reset_quick_elements(self):
+        from fglab_core.preferences import DEFAULT_QUICK_ELEMENTS
+        return self.save_quick_elements(list(DEFAULT_QUICK_ELEMENTS))
+
+    def save_quick_elements(self,items):
+        from fglab_core.preferences import load,save
+        try:
+            prefs,_=load();prefs['quick_elements']=items;save(prefs,apply_graphics=False)
+        except (ValueError,OSError) as exc:self.failure(exc);return False
+        self.load_quick_elements(items)
+        window=self.window()
+        if hasattr(window,'preferences'):window.preferences['quick_elements']=items
+        if getattr(self,'periodic_dialog',None):self.periodic_dialog.sync()
+        return True
+
     def fit(self):
         from geometry_editor.view_geometry import mass_center
         self.viewport.camera.fit(self.m.xyz,max(.1,self.viewport.width()/max(1,self.viewport.height())));self.viewport.camera.set_pivot(mass_center(self.m));self.viewport.prepare()
@@ -390,6 +482,10 @@ class GeometryWorkspace(QWidget):
     def accept_work(self,result):
         if self._revision!=self.revision:return
         kind,value=result
+        if kind=='paste':
+            fragment,center=value
+            self.insert_detached(fragment,center)
+            return
         if kind=='check':
             self.show_diagnostics(value);return
         if kind=='open':
@@ -414,8 +510,22 @@ class GeometryWorkspace(QWidget):
         if path:
             self._open_path=path
             self.request('open',lambda:io.load_file(path))
+    def insert_detached(self,fragment,center):
+        def append():
+            was_empty=not self.m.atoms
+            offset=np.asarray(center)-fragment.xyz.mean(axis=0)
+            ids={}
+            for atom in fragment.atoms:
+                new=self.m.add_atom(atom.element,np.asarray(atom.xyz)+offset)
+                added=self.m.atom(new);added.label=atom.label;added.charge=atom.charge;added.radicals=atom.radicals;added.frozen=atom.frozen
+                ids[atom.id]=new
+            for bond in fragment.bonds:self.m.set_bond(ids[bond.a],ids[bond.b],bond.order)
+            if was_empty:self.m.charge=fragment.charge;self.m.multiplicity=fragment.multiplicity
+            self.viewport.selected=list(ids.values())
+        self.edit('Вставить структуру',append)
+
     def save(self,path=None):
-        path=path or QFileDialog.getSaveFileName(self,'Сохранить геометрию',str(self.path or 'molecule.fgeom'),'FGLab geometry (*.fgeom);;XYZ (*.xyz);;MOL (*.mol);;SDF (*.sdf)')[0]
+        path=path or get_save_file_name(self,'Сохранить геометрию',str(self.path or 'molecule.fgeom'),'FGLab geometry (*.fgeom);;XYZ (*.xyz);;MOL (*.mol);;SDF (*.sdf)')[0]
         if not path:return
         from pathlib import Path
         suffix=Path(path).suffix.lower()
@@ -429,16 +539,19 @@ class GeometryWorkspace(QWidget):
             else:io.save_project(self.m.copy(),path)
             self.path=path;self.saved_signature=self.m.signature();return True
         except (ValueError,OSError) as error:self.failure(error)
-    def smiles(self,text=None,replace=None):
+    def smiles(self,text=None,replace=None,*,center=None):
         if not self.job.idle():return
+        self._clipboard_center=None if center is None else tuple(center)
         if text is None:
             from .smiles_dialog import SmilesDialog
             dialog=SmilesDialog(self)
-            if dialog.exec()!=dialog.DialogCode.Accepted:return
-            text=dialog.value.text();replace=dialog.replace.isChecked();self.replace_smiles=replace
+            try:
+                if dialog.exec()!=dialog.DialogCode.Accepted:return
+                text=dialog.value.text();replace=dialog.replace.isChecked();self.replace_smiles=replace
+            finally:dialog.deleteLater()
         replace=self.replace_smiles if replace is None else replace
-        if not replace and len(self.viewport.selected)>1:self.set_status('Для присоединения выберите один атом или снимите выделение.');return
-        self.start_geometry_job('smiles',{'smiles':text,'name':'SMILES'},intent='replace' if replace else 'fragment')
+        if center is None and not replace and len(self.viewport.selected)>1:self.set_status('Для присоединения выберите один атом или снимите выделение.');return
+        self.start_geometry_job('smiles',{'smiles':text,'name':'SMILES'},intent='clipboard' if center is not None else 'replace' if replace else 'fragment')
     def optimize(self):
         if not self.job.idle():self.job.cancel();self.set_status('Подготовка остановлена.');return
         self.start_geometry_job('optimize',{'method':'MMFF94s','steps':1000,'strict':False})
@@ -453,7 +566,8 @@ class GeometryWorkspace(QWidget):
     def job_ready(self,value):
         if self._job_revision!=self.revision:self.set_status('Геометрия изменилась; устаревший результат не применён.');return
         molecule=Molecule.from_data(value['data'])
-        if self._job_intent=='fragment':
+        if self._job_intent=='clipboard':self.insert_detached(molecule,self._clipboard_center)
+        elif self._job_intent=='fragment':
             def append():self.viewport.selected=chemistry.append_fragment(self.m,molecule,self._job_anchor)
             self.edit('Построение / подготовка геометрии',append,fit=True)
         else:self.replace(molecule,fit=self._job_intent=='replace')

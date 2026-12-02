@@ -49,7 +49,7 @@ class NFHSAWorkspace(ScientificPanel):
             from fglab_core.docking import Molecule
             from fglab_core.view_layers import sync_layers
             self.preview.show(Molecule(packet['elements'],packet['xyz_a'],'NF-HSA',''),preserve_view=self.preview.molecule is not None,origin=origin)
-            if len(packet['triangles']):self.preview.set_colored_surface(packet['triangles'],packet['colors'],normals=packet['normals'])
+            if len(packet['triangles']):self.preview.set_colored_surface(packet['triangles'],packet['colors'],normals=packet['normals'],probe=packet['probe'])
             else:self.preview.clear_surface()
             self.preview.extra_world_lines=(packet['lines'],packet['line_colors'],np.full(len(packet['lines']),1.5));sync_layers(self.preview);self.status.set(packet['message'])
         self.background('Подготовка сцены NF-HSA',lambda:scene(folder,summary,stage,pair,component,normals),apply)

@@ -38,32 +38,18 @@ def write_status(file,state,**fields):
     atomic(Path(file).parent/'last-update.json',{'state':state,'time':datetime.now(timezone.utc).isoformat(),'job':str(file),**fields})
 
 
-class ProgressWindow:
-    """Native Windows status window: independent of target Tcl/Tk and packages."""
-    def __init__(self,enabled):
-        self.handle=None
-        if not enabled or os.name!='nt':return
-        from ctypes import wintypes as w
-        self.user=ctypes.WinDLL('user32',use_last_error=True);u=self.user
-        u.CreateWindowExW.argtypes=[w.DWORD,w.LPCWSTR,w.LPCWSTR,w.DWORD,ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_int,w.HWND,w.HMENU,w.HINSTANCE,ctypes.c_void_p];u.CreateWindowExW.restype=w.HWND
-        u.SetWindowTextW.argtypes=[w.HWND,w.LPCWSTR];u.DestroyWindow.argtypes=[w.HWND]
-        u.PeekMessageW.argtypes=[ctypes.POINTER(w.MSG),w.HWND,w.UINT,w.UINT,w.UINT]
-        u.TranslateMessage.argtypes=[ctypes.POINTER(w.MSG)];u.DispatchMessageW.argtypes=[ctypes.POINTER(w.MSG)];u.DispatchMessageW.restype=ctypes.c_ssize_t
-        u.GetSystemMenu.argtypes=[w.HWND,w.BOOL];u.GetSystemMenu.restype=w.HMENU
-        u.EnableMenuItem.argtypes=[w.HMENU,w.UINT,w.UINT]
-        self.handle=u.CreateWindowExW(0,'STATIC','FGLab · Обновление пакетов',0x10cf0000,100,100,760,420,None,None,None,None)
-        if not self.handle:raise OSError(ctypes.get_last_error(),'Не удалось открыть окно обновления.')
-        self.text=u.CreateWindowExW(0,'EDIT','Подготовка обновления…',0x50300844,12,12,714,350,self.handle,None,None,None)
-        if not self.text:raise OSError(ctypes.get_last_error(),'Не удалось создать журнал обновления.')
-        u.EnableMenuItem(u.GetSystemMenu(self.handle,False),0xf060,1)
-        self.message_type=w.MSG
-    def pump(self,text=None):
-        if not self.handle:return
-        if text is not None:self.user.SetWindowTextW(self.text,text)
-        msg=self.message_type()
-        while self.user.PeekMessageW(ctypes.byref(msg),None,0,0,1):self.user.TranslateMessage(ctypes.byref(msg));self.user.DispatchMessageW(ctypes.byref(msg))
-    def close(self):
-        if self.handle:self.user.DestroyWindow(self.handle);self.handle=None
+# -I removes the script directory; this local module has no target dependencies.
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from update_window import ProgressWindow
+
+
+def log_tail(path,size=14000):
+    with path.open('rb') as stream:
+        end=stream.seek(0,2);stream.seek(max(0,end-size));data=stream.read(size)
+    if end>size:
+        _,sep,rest=data.partition(b'\n')
+        if sep:data=rest
+    return data.decode('utf8',errors='replace').replace('\r\n','\n').replace('\r','\n')
 
 
 def restart_environment(plan):
@@ -78,7 +64,7 @@ def restart_environment(plan):
 def main(file):
     file=Path(file);log=file.with_suffix('.log');window=None;committed=False;parent_exited=False;code=1
     try:
-        plan=json.loads(file.read_text(encoding='utf8'));window=ProgressWindow(plan.get('show_progress',True))
+        plan=json.loads(file.read_text(encoding='utf8'));window=ProgressWindow(plan.get('show_progress',True),plan.get('theme'))
         # Prove the manager can actually start before asking the parent to exit.
         with log.open('a',encoding='utf8',buffering=1) as output:
             output.write('FGLab: проверка отдельного менеджера пакетов\n')
@@ -104,7 +90,7 @@ def main(file):
             output.write('FGLab: установка пакетов\n'+subprocess.list2cmdline(plan['command'])+'\n');output.flush()
             process=subprocess.Popen(plan['command'],**{**options,'stdout':output})
             while process.poll() is None:
-                tail=log.read_bytes()[-14000:].decode('utf8',errors='replace')
+                tail=log_tail(log)
                 window.pump('Установка пакетов. Дождитесь автоматического запуска FGLab.\r\n'+tail.replace('\n','\r\n'));time.sleep(.15)
             code=process.returncode
         write_status(file,'completed' if code==0 else 'failed',returncode=code,log=str(log),message='Обновление завершено' if code==0 else 'Ошибка установки пакетов')

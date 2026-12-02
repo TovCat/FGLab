@@ -32,11 +32,13 @@ class InteractionField:
     @staticmethod
     def _faces(ids):
         return np.concatenate([np.stack([ids[:-1,:-1],ids[:-1,1:],ids[1:,1:]],axis=-1).reshape(-1,3),np.stack([ids[:-1,:-1],ids[1:,1:],ids[1:,:-1]],axis=-1).reshape(-1,3)])
-    def mesh(self,values,m=1,n=1,height=2.,gain=0.,alpha=.65,*,cmap=None):
+    def mesh(self,values,m=1,n=1,height=2.,gain=0.,alpha=.65,*,cmap=None,with_samples=False):
         from matplotlib import colormaps,colors
         xy,faces,source=self.geometry(m,n);require_memory(len(faces)*320+len(xy)*96,'3D-карта докинга');values=np.asarray(values,float);samples=values[source]
         vertices=np.column_stack([xy,float(height)+float(gain)*samples]);faces=faces[np.isfinite(samples[faces]).all(axis=1)]
-        if not len(faces):return np.empty((0,3,3)),np.empty((0,3,4)),np.empty((0,3,3))
+        if not len(faces):
+            result=(np.empty((0,3,3)),np.empty((0,3,4)),np.empty((0,3,3)))
+            return (*result, np.empty((0,3))) if with_samples else result
         valid=values[np.isfinite(values)];lo,hi=float(valid.min()),float(valid.max())
         if lo==hi:lo-=1e-9;hi+=1e-9
         rgba=(colormaps['coolwarm'] if cmap is None else cmap)(colors.Normalize(lo,hi)(samples));rgba[:,3]=float(alpha)
@@ -46,7 +48,8 @@ class InteractionField:
         normals=np.zeros_like(vertices)
         for i in range(3):np.add.at(normals,faces[:,i],cross)
         normals/=np.maximum(np.linalg.norm(normals,axis=1,keepdims=True),1e-30)
-        return vertices[faces],rgba[faces],normals[faces]
+        result=vertices[faces],rgba[faces],normals[faces]
+        return (*result,samples[faces]) if with_samples else result
 
 def cell_segments(lattice,m,n,height=0.):
     lines=[];lattice=np.asarray(lattice)

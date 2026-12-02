@@ -68,6 +68,7 @@ class SettingsDialog(QDialog):
         self.gui_theme=field(theme,self)
         self.gui_palettes=deepcopy(self.original.get('gui_palettes',{}));self.gui_palette_name=self.original.get('gui_palette_name','')
         for name in CUSTOM_PALETTES:self.gui_palettes.setdefault(name,custom_default())
+        self._edit_palette_name=CUSTOM_PALETTES[0];self._palette_drafts={}
         self.theme_preview_timer=QTimer(self);self.theme_preview_timer.setSingleShot(True);self.theme_preview_timer.timeout.connect(self.flush_theme_preview)
         self.gui_colors=dict(self.original['gui_colors'])
         self.colors=dict(self.original['atom_colors'])
@@ -369,12 +370,11 @@ class SettingsDialog(QDialog):
         self.light_panels=studio.control(QCheckBox('Светлые панели'));self.targets['gui_light_panels']=self.light_panels;self.light_panels.setToolTip('Переключить оформление рабочих панелей выбранной темы.')
         self.light_panels.toggled.connect(self.toggle_light_panels);line.addWidget(self.light_panels);line.addStretch()
         self.field_row(self.form(box),'Тема',controls)
-        self.sample=studio.ThemeSample(self.choose_role_color);box.addWidget(self.sample)
+        self.sample=studio.ThemeSample();box.addWidget(self.sample)
         self.palette_toggle=self.button('▸  Свои палитры',lambda:self.show_palette(self.palette_body.isHidden()))
         self.palette_toggle.setCheckable(True);page.addWidget(self.palette_toggle,0,Qt.AlignmentFlag.AlignLeft)
         self.palette_body=QWidget();holder=studio.column(self.palette_body)
         self.palette_choice=studio.control(QComboBox());self.palette_choice.setMaximumWidth(258)
-        self.palette_choice.setPlaceholderText('Своя палитра')
         self.palette_choice.setAccessibleName('Своя палитра')
         self.palette_choice.activated.connect(self.load_named_palette)
         row=QHBoxLayout();row.addWidget(self.palette_choice)
@@ -409,8 +409,14 @@ class SettingsDialog(QDialog):
             self.light_panels.setChecked(self.gui_light);self.light_panels.setEnabled(self.gui_theme.get()!='studio')
         with QSignalBlocker(self.palette_choice):
             self.palette_choice.clear()
-            for name in sorted(self.gui_palettes,key=str.casefold):self.palette_choice.addItem(name,name)
-            self.palette_choice.setCurrentIndex(self.palette_choice.findData(self.gui_palette_name))
+            for name in (*CUSTOM_PALETTES, *(k for k in sorted(self.gui_palettes,key=str.casefold) if k not in CUSTOM_PALETTES)):
+                self.palette_choice.addItem(name,name)
+            self.palette_choice.setCurrentIndex(max(0,self.palette_choice.findData(self._edit_palette_name)))
+
+    def palette_draft(self):
+        name=self._edit_palette_name
+        if name not in self._palette_drafts:self._palette_drafts[name]=deepcopy(self.gui_palettes[name])
+        return self._palette_drafts[name]
 
     def update_palette(self):
         self.sync_palette_controls()
@@ -430,15 +436,14 @@ class SettingsDialog(QDialog):
         self.gui_light=bool(on);self.update_palette()
 
     def reset_palette(self):
-        self.gui_colors={}
-        if self.gui_palette_name in CUSTOM_PALETTES:self.gui_theme.set('graphite');self.gui_light=True
-        else:self.gui_palette_name=''
-        self.update_palette()
+        self.palette_draft()['gui_colors']={}
+        if hasattr(self,'gui_color_fields'):self.update_swatches()
 
     def load_named_palette(self,index):
         name=self.palette_choice.itemData(index)
-        if not name:self.reset_palette();return
-        self.activate_palette(name)
+        if name in self.gui_palettes:
+            self._edit_palette_name=name
+            if hasattr(self,'gui_color_fields'):self.update_swatches()
 
     def activate_palette(self,name):
         selected=self.gui_palettes[name]
@@ -446,19 +451,12 @@ class SettingsDialog(QDialog):
         self.gui_palette_name=name;self.update_palette()
 
     def save_named_palette(self):
-        if self.gui_palette_name in CUSTOM_PALETTES:
-            self.gui_palettes[self.gui_palette_name]=self.theme_fields()
-            self.gui_message.setText(self.gui_palette_name+' сохранена.');return
-        name,ok=QInputDialog.getText(self,'Сохранить палитру','Название палитры:',text=self.gui_palette_name)
-        if not ok:return
-        name=name.strip()
-        if not name or len(name)>64:
-            self.gui_message.setText('Укажите название длиной от 1 до 64 символов.');self.show_palette(True);return
-        if name in self.gui_palettes and name!=self.gui_palette_name:
-            self.gui_message.setText('Это название уже используется.');self.show_palette(True);return
-        if sum(k not in CUSTOM_PALETTES for k in self.gui_palettes)>=64 and name not in self.gui_palettes:
-            self.gui_message.setText('Достигнут предел: 64 палитры.');self.show_palette(True);return
-        self.gui_palettes[name]=self.theme_fields();self.gui_palette_name=name;self.gui_message.clear();self.sync_palette_controls()
+        name=self._edit_palette_name
+        self.gui_palettes[name]=deepcopy(self.palette_draft())
+        # Saving an inactive slot changes no applied palette. An already active
+        # slot can preview its saved edit, with original restored on Cancel.
+        if self.gui_palette_name==name:self.activate_palette(name)
+        self.gui_message.setText(name+' сохранена.')
 
     def preview_gui(self):
         if not self.closed:self.theme_preview_timer.start(45)
@@ -490,14 +488,15 @@ class SettingsDialog(QDialog):
         self.targets['gui_colors']=self.gui_color_fields['shell'];self.update_swatches()
 
     def update_swatches(self):
-        p=palette(self.draft_theme())
+        p=palette(self.palette_draft())
         for role,button in self.gui_color_fields.items():
             self.color_button(button,p[role],label=False);button.setAccessibleName(LABELS[role]);button.setToolTip(LABELS[role]+' · '+p[role])
 
     def choose_role_color(self,role):
-        color=QColorDialog.getColor(QColor(palette(self.draft_theme())[role]),self,LABELS[role])
+        draft=self.palette_draft()
+        color=QColorDialog.getColor(QColor(palette(draft)[role]),self,LABELS[role])
         if color.isValid():
-            self.gui_colors[role]=color.name();self.update_palette()
+            draft['gui_colors'][role]=color.name();self.update_swatches()
 
     @staticmethod
     def color_button(button,color,*,label=True):

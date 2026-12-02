@@ -1,9 +1,9 @@
 """Minimal native Qt project choice; real ProjectSession and original file formats."""
 from .file_dialogs import get_open_file_name
 from pathlib import Path
-from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit, QStackedWidget, QFileDialog, QAbstractItemView
+from PySide6.QtWidgets import QDialog, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QLineEdit, QStackedWidget, QFileDialog, QAbstractItemView, QStyledItemDelegate,QStyle,QStyleOptionViewItem
 from fglab_qt.message_boxes import MessageBox as QMessageBox
-from PySide6.QtCore import Qt,QTimer,QPropertyAnimation,QEasingCurve,QRect
+from PySide6.QtCore import Qt,QTimer,QPropertyAnimation,QEasingCurve,QRect,QEvent
 from PySide6.QtGui import QShortcut,QKeySequence,QFont,QFontMetrics
 from .workers import LatestWorker
 from .atom_table import ClearableTable
@@ -14,6 +14,28 @@ class NameField(QLineEdit):
     def keyPressEvent(self,event):
         if event.key() in (Qt.Key.Key_Return,Qt.Key.Key_Enter):self.returnPressed.emit();event.accept();return
         super().keyPressEvent(event)
+
+class RecentProjectTable(ClearableTable):
+    hovered_row=-1
+    def mouseMoveEvent(self,event):
+        self.hover(self.indexAt(event.position().toPoint()).row())
+        super().mouseMoveEvent(event)
+    def viewportEvent(self,event):
+        if event.type() in (QEvent.Type.Leave,QEvent.Type.Hide):self.hover(-1)
+        return super().viewportEvent(event)
+    def hover(self,row):
+        if row!=self.hovered_row:
+            self.hovered_row=row
+            self.viewport().update()
+
+
+class RecentProjectDelegate(QStyledItemDelegate):
+    def paint(self,painter,option,index):
+        options=QStyleOptionViewItem(option)
+        if index.row()==self.parent().hovered_row:options.state|=QStyle.StateFlag.State_MouseOver
+        options.state&=~QStyle.StateFlag.State_HasFocus
+        super().paint(painter,options,index)
+
 
 class ProjectChoice(QDialog):
     def __init__(self,main,initial=False):
@@ -43,7 +65,8 @@ class ProjectChoice(QDialog):
             b=QPushButton(title);b.setFixedHeight(36);b.clicked.connect(lambda checked=False,f=call:f());actions.addWidget(b);self.buttons[title]=b
         self.buttons['Без проекта'].setProperty('chooserPrimary',True);actions.addStretch();column.addLayout(actions);column.addStretch();self.startup_book.addWidget(self.startup_new)
         self.startup_open=QWidget();column=QVBoxLayout(self.startup_open);column.setContentsMargins(24,23,24,23);column.setSpacing(14)
-        self.startup_projects=ClearableTable();self.model=SnapshotTable(('Проект','Папка'),parent=self.startup_projects);self.startup_projects.setModel(self.model);self.startup_projects.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection);self.startup_projects.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.startup_projects.verticalHeader().hide();self.startup_projects.verticalHeader().setDefaultSectionSize(43);self.startup_projects.horizontalHeader().setStretchLastSection(True);self.startup_projects.setColumnWidth(0,330);self.startup_projects.setTextElideMode(Qt.TextElideMode.ElideRight);column.addWidget(self.startup_projects,1)
+        self.startup_projects=RecentProjectTable();self.startup_projects.setItemDelegate(RecentProjectDelegate(self.startup_projects));self.model=SnapshotTable(('Проект','Папка'),parent=self.startup_projects);self.startup_projects.setModel(self.model);self.startup_projects.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection);self.startup_projects.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.startup_projects.verticalHeader().hide();self.startup_projects.verticalHeader().setDefaultSectionSize(43);self.startup_projects.horizontalHeader().setStretchLastSection(True);self.startup_projects.setColumnWidth(0,330);self.startup_projects.setTextElideMode(Qt.TextElideMode.ElideRight);column.addWidget(self.startup_projects,1)
+        self.startup_projects.setObjectName('recentProjects');self.startup_projects.setMouseTracking(True)
         self.startup_projects.selectionModel().selectionChanged.connect(self.selection_changed);self.startup_projects.doubleClicked.connect(lambda index:self.open_selected_project());self.open_shortcut=QShortcut(QKeySequence('Return'),self.startup_projects);self.open_shortcut.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut);self.open_shortcut.activated.connect(self.open_selected_project)
         actions=QHBoxLayout();actions.setSpacing(8);self.startup_open_button=QPushButton('Открыть');self.startup_open_button.setEnabled(False);self.startup_open_button.clicked.connect(self.open_selected_project);actions.addWidget(self.startup_open_button);other=QPushButton('Открыть из другой папки');other.clicked.connect(self.load_project);actions.addWidget(other);actions.addStretch()
         for b in (self.startup_open_button,other):b.setFixedHeight(36)
@@ -61,7 +84,13 @@ class ProjectChoice(QDialog):
             close=QPushButton('Закрыть');close.clicked.connect(self.exit);buttons.addWidget(close);buttons.addStretch()
             layout.addWidget(self.loading_actions);layout.addStretch();self.loading_actions.hide();self.startup_book.addWidget(self.loading)
         from fglab_core.gui_themes import palette
-        p=palette(self.preferences);self.setStyleSheet(f'''QDialog {{background:{p['panel']};color:{p['ink']};}}
+        p=palette(self.preferences)
+        from fglab_core.gui_themes import mix,readable
+        hover=mix(p['panel'],p['accent'],.22);chosen=mix(p['panel'],p['accent'],.52)
+        self.setStyleSheet(f'''QDialog {{background:{p['panel']};color:{p['ink']};}}
+          QTableView#recentProjects::item {{border-bottom:1px solid {p['outline']};padding:0 10px;}}
+          QTableView#recentProjects::item:hover:!selected {{background:{hover};color:{readable(p['ink'],hover)};}}
+          QTableView#recentProjects::item:selected {{background:{chosen};color:{readable(p['ink'],chosen)};border-bottom-color:{p['accent']};}}
           QWidget#chooserTabs {{border-bottom:1px solid {p['outline']};}}
           QWidget#chooserTabs QPushButton {{background:transparent;color:{p['muted']};border:0;border-bottom:2px solid transparent;border-radius:0;padding:0 14px 11px;font-size:12px;}}
           QWidget#chooserTabs QPushButton:checked {{color:{p['ink']};border-bottom-color:{p['accent']};font-weight:650;}}

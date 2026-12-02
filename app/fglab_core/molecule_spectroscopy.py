@@ -1,5 +1,6 @@
 """Shared, typed spectroscopy contract used by wizard, worker and native input."""
 import math,re
+from .orca_defaults import omitted
 from pathlib import Path
 from .models import InputError,integer_value
 DEFAULTS={
@@ -76,21 +77,24 @@ def equivalence(text,elements,nuclei):
     return groups
 
 def td_extra(s):
-    if get(s,'td_soc'):return [' DoSOC true',f' PrintLevel {int(get(s,"soc_printlevel"))}']
+    if get(s,'td_soc'):return [' DoSOC true']+([] if omitted(s,'soc_printlevel') else [f' PrintLevel {int(get(s,"soc_printlevel"))}'])
     if (s.get('calculation') if isinstance(s,dict) else s.calculation)=='excited_opt':
-        return [f' IRoot {int(get(s,"excited_root"))}',' IRootMult '+get(s,'excited_spin'), ' FollowIRoot '+true(s,'excited_follow'),' FIRKeepFirstRef '+true(s,'excited_keep_first'),f' FIRMinOverlap {float(get(s,"excited_min_overlap")):.9g}',f' FIRENThresh {float(get(s,"excited_energy_window_ev")):.9g}']
+        return [f' IRoot {int(get(s,"excited_root"))}',' IRootMult '+get(s,'excited_spin'), ' FollowIRoot '+true(s,'excited_follow'),' FIRKeepFirstRef '+true(s,'excited_keep_first')]+[f' {native} {float(get(s,key)):.9g}' for key,native in [('excited_min_overlap','FIRMinOverlap'),('excited_energy_window_ev','FIRENThresh')] if not omitted(s,key)]
     return []
 
 def nmr_lines(s,mode='shield',pairs=None,nuclei=None):
-    nuclei=nuclei or get(s,'nmr_nuclei');out=['%eprnmr',' Ori GIAO',' Tau '+get(s,'nmr_tau'),f' PrintLevel {int(get(s,"nmr_printlevel"))}']
+    nuclei=nuclei or get(s,'nmr_nuclei');out=['%eprnmr',' Ori GIAO']
+    if not omitted(s,'nmr_tau'):out.append(' Tau '+get(s,'nmr_tau'))
+    if not omitted(s,'nmr_printlevel'):out.append(f' PrintLevel {int(get(s,"nmr_printlevel"))}')
     for element,isotope in [('H',1),('C',13)]:
         if element in nuclei:out.append(f' Nuclei = all {element} {{ '+('shift' if mode=='shield' else 'ssall')+f', ist = {isotope} }}')
     if mode=='coupling':
         selection=pairs or get(s,'nmr_j_pairs')
         if selection=='auto':selection='HH,CH' if get(s,'nmr_nuclei')=='HC' else 'HH' if get(s,'nmr_nuclei')=='H' else 'CH'
-        out += [f' SpinSpinRThresh {float(get(s,"nmr_j_radius_a")):.9g}',' SpinSpinElemPairs '+' '.join('{'+p[0]+' '+p[1]+'}' for p in selection.split(','))]
+        if not omitted(s,'nmr_j_radius_a'):out.append(f' SpinSpinRThresh {float(get(s,"nmr_j_radius_a")):.9g}')
+        out += [' SpinSpinElemPairs '+' '.join('{'+p[0]+' '+p[1]+'}' for p in selection.split(','))]
     custom=s.get('cp_custom',False) if isinstance(s,dict) else s.cp_custom
     if custom:
         for key,native in [('cp_solver','Solver'),('cp_tolerance','Tol'),('cp_maxiter','MaxIter'),('cp_maxdiis','MaxDIIS'),('cp_shift','LevelShift')]:
-            out.append(' '+native+' '+str(s.get(key) if isinstance(s,dict) else getattr(s,key)))
+            if not omitted(s,key):out.append(' '+native+' '+str(s.get(key) if isinstance(s,dict) else getattr(s,key)))
     return out+['end']

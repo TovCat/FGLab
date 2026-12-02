@@ -49,7 +49,9 @@ def lookup(functional,orbital_basis):
     return {'database_version':db['version'],'requested':{'method':functional,'basis':orbital_basis},'spectrum':f,'thermochemistry':z}
 
 def selection(s):
-    if get(s,'frequency_scale_auto',True):
+    if get(s,'frequency_scale_mode','')=='off':
+        return {'database_version':database()['version'],**{k:{'value':1.,'match':'off'} for k in ('spectrum','thermochemistry')}}
+    if get(s,'frequency_scale_mode','')=='auto' or get(s,'frequency_scale_mode','')!='manual' and get(s,'frequency_scale_auto',True):
         row=lookup(get(s,'functional',''),get(s,'basis',''));medium='gas' if get(s,'calculation')=='gibbs' or get(s,'ir_thermochemistry',False) else get(s,'solvent','gas')
         try:charge=int(get(s,'charge',0));mult=int(get(s,'multiplicity',1))
         except (ValueError,TypeError):charge=None;mult=None
@@ -61,10 +63,12 @@ def selection(s):
         return row
     return {'database_version':database()['version'],'spectrum':{'value':float(get(s,'frequency_scale',1.)),'match':'manual'},'thermochemistry':{'value':float(get(s,'thermochemistry_scale',get(s,'frequency_scale',1.))),'match':'manual'}}
 def resolve(s):
+    mode=get(s,'frequency_scale_mode','')
+    if mode not in ('','auto','manual','off'):raise ValueError('Выберите режим масштабирования частот.')
     auto=get(s,'frequency_scale_auto',True)
     if not isinstance(auto,bool):raise ValueError('Автомасштаб частот: требуется true/false.')
     item=selection(s)
-    if auto:
+    if mode in ('auto','off') or not mode and auto:
         for name,key in [('frequency_scale','spectrum'),('thermochemistry_scale','thermochemistry')]:
             if isinstance(s,dict):s[name]=item[key]['value']
             else:setattr(s,name,item[key]['value'])
@@ -75,4 +79,4 @@ def native_scale(s):
     return float(get(s,'frequency_scale',1.))
 
 
-def match_label(value):return {'tabulated':'табличный','estimated_transfer':'оценка по близкому уровню','estimated_ratio':'оценка F/ZPE','uncalibrated_identity':'нет калибровки','manual':'вручную'}.get(value,value)
+def match_label(value):return {'tabulated':'табличный','estimated_transfer':'оценка по близкому уровню','estimated_ratio':'оценка F/ZPE','uncalibrated_identity':'нет калибровки','manual':'вручную','off':'без масштабирования'}.get(value,value)

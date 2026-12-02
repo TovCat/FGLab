@@ -16,7 +16,7 @@ from fglab_core.memory_budget import load_npz_array
 class MolecularFields:
     def setup_fields(self):
         self.field_records=[];self.field_key=None;self.extra_cube=None;self.fields_folder=None;self._field_request=None;self._field_serial=0;self._esp_fields=None;self._field_inventory_pending=False
-        self.spin=field('alpha',self);self.orbital=field('',self);self.iso=field('.03',self);self.rho_iso=field('.002',self);self.esp_limit=field('.05',self);self.esp_show=field(False,self);self.field_mode=field('orbital',self);self.field_spacing=field('.18',self);self.spacing=self.field_spacing;self.field_levels={'orbital':self.iso,'density':self.rho_iso,**{key:field('.002' if key!='esp' else '.05',self) for key in ('spin_density','alpha_density','beta_density','esp')}}
+        self.spin=field('alpha',self);self.orbital=field('',self);self.iso=field('0.03',self);self.rho_iso=field('0.002',self);self.esp_limit=field('0.05',self);self.esp_show=field(False,self);self.field_mode=field('orbital',self);self.field_spacing=field('0.18',self);self.spacing=self.field_spacing;self.field_levels={'orbital':self.iso,'density':self.rho_iso,**{key:field('0.002' if key!='esp' else '0.05',self) for key in ('spin_density','alpha_density','beta_density','esp')}}
         win=ResultToolDialog(self,'Изоповерхности');win.resize(665,555);win.setMinimumSize(570,440);self.field_window=win;win.controller=self.field_controller(win);self._auxiliary.append(win);root=win.root;studio.root_layout(win,root)
         self.field_switch=SegmentedChoice([('orbital','Орбитали'),('property','Прочие свойства')],equal=True)
         for segment in self.field_switch.findChildren(QPushButton):segment.setProperty('resultSegment',True)
@@ -31,8 +31,13 @@ class MolecularFields:
         self.esp_scale_row=QGroupBox('Свойство поверхности');row=QHBoxLayout(self.esp_scale_row);self.overlay_choice=QComboBox();self.overlay_choice.addItem('ESP');row.addWidget(self.overlay_choice,1);row.addWidget(QLabel('±, Eh/e'));self.overlay_limit=entry(self.esp_limit);self.overlay_limit.setMaximumWidth(100);row.addWidget(self.overlay_limit);root.addWidget(self.esp_scale_row)
         row=QHBoxLayout();root.addLayout(row);self.level_label=QLabel('|ψ|, a₀⁻³ᐟ²');self.level_label.setMinimumWidth(148);row.addWidget(self.level_label);self.level_entry=QLineEdit(self.iso.get());self.level_entry.textEdited.connect(self.edit_level);row.addWidget(self.level_entry,1);row.addWidget(QLabel('Шаг, Å'));self.field_step_entry=entry(self.field_spacing);row.addWidget(self.field_step_entry,1)
         for var in self.field_levels.values():var.changed.connect(lambda *a:self.sync_level())
-        row=QHBoxLayout();root.addLayout(row);self.field_status=field('',self);row.addWidget(label(self.field_status),1);more=QPushButton('▾');menu=QMenu(more);menu.addAction('Резервное построение через ORCA',lambda:self._build_field(native=True));more.setMenu(menu);row.addWidget(more);self.field_build=button('Построить',self._build_field);studio.primary(self.field_build);row.addWidget(self.field_build)
-        self.surface_list=RecordTable(win,[('level','Изозначение'),('display','Состояние')],tree=True);self.surface_list.setRootIsDecorated(False);self.surface_list.setIndentation(0);self.surface_list.setMinimumHeight(150);self.surface_list.setAlternatingRowColors(True);self.surface_list.setStyleSheet('QTreeView::item {min-height:29px;padding:0 5px;}');header=self.surface_list.header();header.setStretchLastSection(False);header.setSectionResizeMode(0,QHeaderView.ResizeMode.Stretch);header.setSectionResizeMode(1,QHeaderView.ResizeMode.ResizeToContents);header.setSectionResizeMode(2,QHeaderView.ResizeMode.ResizeToContents);self.surface_list.headerItem().setText(0,'Сохранённые изоповерхности');self.surface_list.itemSelectionChanged.connect(self.surface_actions);self.surface_list.recordActivated.connect(lambda *a:self.draw_saved_surface());root.addWidget(self.surface_list,1);row=QHBoxLayout();root.addLayout(row);row.addStretch();self.surface_delete=button('Удалить',self.delete_saved_surface);row.addWidget(self.surface_delete);self.surface_draw=button('Нарисовать',self.draw_saved_surface);row.addWidget(self.surface_draw);self.local_field_progress=QProgressBar();self.local_field_progress.setRange(0,0);root.addWidget(self.local_field_progress);self.local_field_progress.hide();self.orb_preview=self.preview;self.orb_preview.seamless_surfaces=True;self.density_preview=self.preview;self.refresh_fields();self.overlay_changed();self.refresh_saved_surfaces();studio.apply(win,self.preferences)
+        row=QHBoxLayout();root.addLayout(row);self.field_status=field('',self);row.addWidget(label(self.field_status),1);more=QPushButton('▾');more.setFixedWidth(34);more.setProperty('resultIcon',True);more.setAccessibleName('Дополнительное построение');more.setToolTip('Открыть команду резервного построения через ORCA.');menu=QMenu(more);menu.addAction('Резервное построение через ORCA',lambda:self._build_field(native=True));more.clicked.connect(lambda:menu.popup(more.mapToGlobal(more.rect().bottomLeft())));row.addWidget(more);self.field_build=button('Построить',self._build_field);studio.primary(self.field_build);row.addWidget(self.field_build)
+        self.surface_list=RecordTable(win,[('level','Изозначение'),('spacing','Шаг, Å'),('display','Состояние')],tree=True);self.surface_list.setRootIsDecorated(False);self.surface_list.setIndentation(0);self.surface_list.setMinimumHeight(150);self.surface_list.setAlternatingRowColors(True);self.surface_list.setStyleSheet('QTreeView::item {min-height:29px;padding:0 5px;}');header=self.surface_list.header();header.setStretchLastSection(False);header.setSectionResizeMode(0,QHeaderView.ResizeMode.Stretch);header.setSectionResizeMode(1,QHeaderView.ResizeMode.ResizeToContents);header.setSectionResizeMode(2,QHeaderView.ResizeMode.ResizeToContents);header.setSectionResizeMode(3,QHeaderView.ResizeMode.ResizeToContents);self.surface_list.headerItem().setText(0,'Сохранённые изоповерхности');self.surface_list.itemSelectionChanged.connect(self.surface_actions);self.surface_list.recordActivated.connect(lambda *a:self.draw_saved_surface());root.addWidget(self.surface_list,1);row=QHBoxLayout();root.addLayout(row);row.addStretch();self.surface_delete=button('Удалить',self.delete_saved_surface);row.addWidget(self.surface_delete);self.surface_draw=button('Нарисовать',self.draw_saved_surface);row.addWidget(self.surface_draw);self.local_field_progress=QProgressBar();self.local_field_progress.setRange(0,0);root.addWidget(self.local_field_progress);self.local_field_progress.hide();self.orb_preview=self.preview;self.orb_preview.seamless_surfaces=True;self.density_preview=self.preview;self.refresh_fields();self.overlay_changed();self.refresh_saved_surfaces();studio.apply(win,self.preferences)
+    @staticmethod
+    def format_number(value):
+        try:return f'{float(value):.8g}'
+        except (ValueError,TypeError):return '—'
+
     def edit_level(self,text):
         row=self.field_record()
         if row:self.field_levels[row['mode']].set(text)
@@ -54,23 +59,32 @@ class MolecularFields:
         old=selected or next(iter(self.surface_list.selected_keys()),None);self.surface_rows={r['id']:r for r in listing(self.app.store.root,self.surface_owner())};block=QSignalBlocker(self.surface_list);self.surface_list.clear()
         for key,row in self.surface_rows.items():
             active=key==getattr(self.preview,'saved_surface_id',None)
-            self.surface_list.add_record(key,label=row['label']+(' · ESP' if row['request']['overlay'] else ''),values=(row['request']['level'],'● На холсте' if active else ''))
+            self.surface_list.add_record(key,label=row['label']+(' · ESP' if row['request']['overlay'] else ''),values=(self.format_number(row['request'].get('level')),self.format_number(row['request'].get('spacing')),'● На холсте' if active else ''))
             if active:
                 item=self.surface_list.records[key];font=item.font(0);font.setBold(True)
-                item.setFont(0,font);item.setFont(2,font)
+                item.setFont(0,font);item.setFont(3,font)
         if old in self.surface_rows:self.surface_list.select_keys(old)
         del block;self.surface_actions()
     def show_surface_packet(self,packet,request,row):
         from fglab_core.docking import Molecule
-        elements,xyz,positive,negative,normals,colors,values=packet;preview=self.orb_preview;preview.show(Molecule(elements,xyz,request['label'],row['directory']),preserve_view=True);preview.front_surface_only=True;preview.surface_scalar=None
-        if values is None:preview.set_isosurfaces(positive,negative,float(preview.surface_alpha),normals)
+        elements,xyz,positive,negative,normals,colors,values=packet;preview=self.orb_preview;preview.show(Molecule(elements,xyz,request['label'],row['directory']),preserve_view=True,retain_drawing=True);preview.front_surface_only=True;preview.surface_scalar=None
+        if values is None:
+            preview.set_isosurfaces(positive,negative,float(preview.surface_alpha),normals)
+            if preview.surface_display!='transparent':
+                from .scientific_drawing import apply_surface
+                apply_surface(preview)
         else:
             from fglab_core.scalar_colors import rgba
             from fglab_core.isosurface_store import update_style
             from fglab_core.surface_diffusion import smooth
-            triangles=np.r_[positive,negative];style=dict(row['style']);preview.set_colored_surface(triangles,rgba(smooth(triangles,values,style.get('smoothing_a',0)),style,preview.surface_alpha),normals);preview.surface_scalar={'triangles':triangles,'values':values,'normals':normals,'style':style,'save_style':lambda style:update_style(row,style)}
+            triangles=np.r_[positive,negative];style=dict(row['style'])
+            layer={'triangles':triangles,'values':values,'normals':normals,'style':style,'units':'Eh/e',
+                   'probe_key':row['id'],'save_style':lambda style:update_style(row,style)}
+            opacity=preview.surface_alpha if preview.surface_display=='transparent' else 1.
+            preview.set_colored_surface(triangles,rgba(smooth(triangles,values,style.get('smoothing_a',0)),style,opacity),normals,
+                style='wireframe' if preview.surface_display=='wireframe' else 'solid',scalar=layer)
         preview.saved_surface_id=row['id'];self._active_surface_owner=row['owner'];self.refresh_saved_surfaces(row['id']);old=getattr(preview,'drawing_window',None)
-        if old is not None and isValid(old):old.close()
+        if old is not None and isValid(old):old.refreshed_surface()
 
     def refresh_fields(self, geometries=None, preferred=None):
         summary = self.summary or {}
@@ -156,18 +170,32 @@ class MolecularFields:
             self._field_serial += 1
             request = {**row, 'serial': self._field_serial, 'folder': str(self.folder), 'spacing': spacing, 'level': level, 'overlay': self.esp_show.get(), 'limit': limit, 'native': native}
             self._field_request = request
+            self._esp_fields = None
             self.field_status.set('Построение…')
-            self.dispatch_field(request)
+            self.reuse_field(request)
         except (ValueError, OSError) as e:
             MessageBox.warning(self, 'Изоповерхности', str(e))
+
+    def reuse_field(self,request):
+        from fglab_core.molecular_grid_reuse import cached_cubes
+        self.app.client_compute.cancel('molecule-fields');self.local_field_progress.hide()
+        owner=self.surface_owner()
+        def checked(result):
+            if self._field_request is not request or owner!=self.surface_owner():return
+            if result is None:self.dispatch_field(request)
+            else:
+                self.field_status.set('Построение по сохранённой сетке…')
+                self.render_field(result[0],request,esp_override=result[1])
+        self.background('Проверка сетки',lambda:cached_cubes(request),checked)
 
     def dispatch_field(self, request):
         if self._field_request is not request:
             return
         mode = request['mode']
         esp = self._esp_fields
+        matching=esp and esp[:2]==(request['folder'],request['spacing']) and esp[3]==request['native'] and Path(esp[2]).is_file()
         if request['native']:
-            if (request['overlay'] or mode == 'esp') and (not esp or esp[0] != request['folder'] or esp[1] != request['spacing']):
+            if (request['overlay'] or mode == 'esp') and not matching:
                 self.launch_native_field(request, esp=True)
                 return
             if mode == 'esp':
@@ -182,7 +210,7 @@ class MolecularFields:
             self.field_status.set('Подготовка JSON…')
             self.prepare_field_data()
             return
-        if (request['overlay'] or mode == 'esp') and (not esp or esp[0] != request['folder'] or esp[1] != request['spacing']):
+        if (request['overlay'] or mode == 'esp') and not matching:
             start(self, 'esp', request['spacing'], apply=lambda target: self.local_esp_done(target, request))
             return
         if mode == 'esp':
@@ -194,7 +222,7 @@ class MolecularFields:
     def local_esp_done(self, target, request):
         if self._field_request is not request:
             return
-        self._esp_fields = (request['folder'], request['spacing'], str(target))
+        self._esp_fields = (request['folder'], request['spacing'], str(target), False)
         self.dispatch_field(request)
 
     def local_field_done(self, target, request):
@@ -226,7 +254,7 @@ class MolecularFields:
         if not request or str(self.folder) != request['folder'] or (not folder.is_relative_to(self.folder)) or (not self.native_field_matches(folder, request)):
             return
         if (folder / 'ESP.cube').is_file():
-            self._esp_fields = (request['folder'], request['spacing'], str(folder / 'ESP.cube'))
+            self._esp_fields = (request['folder'], request['spacing'], str(folder / 'ESP.cube'), True)
         if request['mode'] in ('orbital', 'alpha_density', 'beta_density'):
             self.dispatch_field(request)
         else:
@@ -236,10 +264,10 @@ class MolecularFields:
         if self._field_request and self.folder and Path(file).is_relative_to(self.folder) and self.native_field_matches(file, self._field_request):
             self.render_field(file, self._field_request)
 
-    def render_field(self, file, request):
+    def render_field(self, file, request, *, esp_override=None):
         from fglab_core.analysis_fields import surface_packet
         from fglab_core.docking import Molecule
-        esp = Path(self._esp_fields[2]) if request['overlay'] and self._esp_fields else None
+        esp = (esp_override or (Path(self._esp_fields[2]) if self._esp_fields else None)) if request['overlay'] and request['mode']!='esp' else None
         owner = self.surface_owner()
         root = self.app.store.root
         alpha = float(self.orb_preview.surface_alpha)

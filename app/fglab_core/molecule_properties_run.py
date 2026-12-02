@@ -22,7 +22,7 @@ def run(source_folder,settings,log=print):
     try:
         result=calculate(state['elements'],state['geometry_a'],state['charge'],state['multiplicity'],params,folder/'quantum',log,charges=params.charge_method,restart=Path(state['folder'])/'job.gbw',point_charges=stored_field(state),export=True)
         summary.update(calculation='charges',settings=params.to_dict(),source_scf=str(source),analysis_without_scf=True,elapsed_seconds=time.time()-started)
-        if settings.get('electronic_analysis'):collect(result,summary,folder,log,bond_indices=bool(settings.get('bond_indices')))
+        if settings.get('electronic_analysis'):collect(result,summary,folder,log)
         else:
             q,info=charges_from_result(result,params.charge_method,params.charge);summary.update(charges_e=q.tolist(),charge_method=params.charge_method,charge_diagnostics=info)
         atomic_json(folder/'input.json',{'format':'FGLab-molecule','schema_version':2,'source_scf':str(source),'settings':params.to_dict(),'molecule':{'elements':state['elements'],'xyz_a':state['geometry_a']}})

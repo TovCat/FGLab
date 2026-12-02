@@ -187,7 +187,7 @@ class SurfaceLayers:
             from fglab_core.hirshfeld_esp import load_values
             if esp not in pack.setdefault('esp_values', {}):
                 pack['esp_values'][esp] = load_values(esp, record['folder'], v)[0]
-            raw_esp = pack['esp_values'][esp]
+            sample_raw = raw_esp = pack['esp_values'][esp]
             blur_key = (esp, float(w.blur.get()))
             if pack.get('esp_blur_cache', ())[0:1] != (blur_key,):
                 value, blur_info = smooth_field(v, f, raw_esp, float(w.blur.get()), return_info=True)
@@ -197,6 +197,7 @@ class SurfaceLayers:
                 limit = max(float(np.max(abs(value))), 1e-12)
                 limits = (-limit, limit)
         else:
+            sample_raw = raw
             if pack.get('blur_cache') is None or pack['blur_cache'][0] != float(w.blur.get()):
                 value, blur_info = smooth_field(v, f, raw, float(w.blur.get()), return_info=True)
                 pack['blur_cache'] = (float(w.blur.get()), value, blur_info)
@@ -208,7 +209,8 @@ class SurfaceLayers:
         v, f, n, mapping, quality = simplify(v, f, n, step)
         if mapping is not None:
             rgba, _ = ce_colors(aggregate(value, mapping, len(v)), used if used[0] < used[1] else None, alpha)
-        result = (v, f, n, rgba)
+            sample_raw = aggregate(sample_raw, mapping, len(v))
+        result = (v, f, n, rgba, sample_raw)
         pack['render_cache'] = (key, result)
         pack['color_limits'] = used
         pack['field_kind'] = kind
@@ -240,13 +242,14 @@ class SurfaceLayers:
         triangles = []
         colors = []
         normals = []
+        samples, units = [], []
         w = self.w
         c = w.panel.crystal
         members = getattr(w.preview, 'visible_instances', [])
         records = self.visible() if c is not None else [(0, {'folder': str(primary[0]), **({'esp_folder': w.standalone_esp_folder} if getattr(w, 'standalone_esp_folder', None) else {})})]
         for species, record in records:
             selected = w.contact_type is not None and str(record['folder']) == str(w.contact_surface_folder)
-            v, f, n, rgba = self.render_data(record, full=selected)
+            v, f, n, rgba, values = self.render_data(record, full=selected)
             pack = self.read(record['folder'])
             source = int(pack['summary'].get('central', 0))
             mask = self.contact_mask(pack) if selected else None
@@ -259,9 +262,11 @@ class SurfaceLayers:
                 triangles.append(vv[ff])
                 normals.append(nn[ff])
                 colors.append(triangle_colors)
+                samples.append(values[ff]);units.append(np.full(len(ff), bool(record.get('esp_folder')), dtype=np.uint8))
         if not triangles:
-            return (np.empty((0, 3, 3)), np.empty((0, 3, 4)), np.empty((0, 3, 3)))
-        return (np.concatenate(triangles), np.concatenate(colors), np.concatenate(normals))
+            return (np.empty((0, 3, 3)), np.empty((0, 3, 4)), np.empty((0, 3, 3)), None)
+        probe={'values':np.concatenate(samples),'units':('d_norm','Eh/e'),'unit_ids':np.concatenate(units)}
+        return np.concatenate(triangles), np.concatenate(colors), np.concatenate(normals), probe
 
     def hide_all(self):
         for record in self.records.values():

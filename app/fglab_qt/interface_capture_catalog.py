@@ -233,6 +233,13 @@ def molecule_form(w,kind):
     capture=getattr(w,'_interface_capture',None)
     isolated=bool(capture and capture.profiler and getattr(w,'_demo_session',None))
     snapshot=w.molecule.snapshot or w.geometry.m.data()
+    if kind=='epr':
+        from fglab_core.molecule_spin import compatible,electron_count
+        mult=int(snapshot['multiplicity'])
+        if mult<2 or not compatible(electron_count([a['element'] for a in snapshot['atoms']],snapshot['charge']),mult):
+            if not getattr(w,'_demo_session',None):raise Unavailable('ЭПР требует молекулу с неспаренными электронами.')
+            from geometry_editor.io import load_file
+            snapshot=load_file(Path(__file__).with_name('assets')/'demo_data'/'epr-methyl.xyz')[0][0].data()
     if isolated:
         # Synthetic benchmark runs in its own process; exercise the same
         # preloaded wizard as a user. Live/current-project captures use copies.

@@ -135,8 +135,7 @@ def _calculate(elements,xyz_a,charge,multiplicity,settings,folder,log=print,*,op
         if Path(name).name!=name or not name.isascii():raise InputError('Native dependency must have a safe ASCII basename.')
         shutil.copy2(source,folder/name)
     if restart:shutil.copy2(restart,folder/'state.gbw')
-    deferred_chelpg=charges=='chelpg' and resources['ranks_per_worker']>1
-    text=inputs.render(elements,xyz_a,charge,multiplicity,settings,resources,optimize=optimize,frequency=frequency,charges=None if deferred_chelpg else charges,polarizability=polarizability,uv=uv,point_charges=point_charges is not None,ghosts=ghosts,constraint=constraint,plots=plots,restart=bool(restart),nmr=nmr,epr=epr,esd=esd,frequency_extra=frequency_extra,photo=photo)
+    text=inputs.render(elements,xyz_a,charge,multiplicity,settings,resources,optimize=optimize,frequency=frequency,charges=charges,polarizability=polarizability,uv=uv,point_charges=point_charges is not None,ghosts=ghosts,constraint=constraint,plots=plots,restart=bool(restart),nmr=nmr,epr=epr,esd=esd,frequency_extra=frequency_extra,photo=photo)
     (folder/'job.inp').write_text(text,encoding='ascii')
     log(f'ORCA {inst.version}: {resources["ranks_per_worker"]} процессов; общий бюджет {resources["task_bytes"]/1024**3:.3f} ГиБ, MaxCore {resources["maxcore_mb_per_rank"]} МБ/процесс. Журнал: {folder/"orca.out"}')
     budget.native_claim(resources['native_reservation_bytes'])
@@ -157,16 +156,6 @@ def _calculate(elements,xyz_a,charge,multiplicity,settings,folder,log=print,*,op
     if native and not ghosts:
         if native['elements']!=list(elements) or not np.allclose(native['geometry_a'],xyz,atol=2e-5):raise InputError('ORCA property JSON и координаты расчёта не согласованы; ориентация/порядок атомов изменились.')
     result.update(elements=list(elements),geometry_a=xyz.tolist(),charge=int(charge),multiplicity=int(multiplicity),folder=str(folder),resources=resources,method_identity=inputs.identity(settings))
-    if deferred_chelpg:
-        # ORCA 6.1 Windows LEANSCF/MPI can race on job.pc_chelpg even after
-        # fitting completed. Keep the converged parallel state and do only the
-        # native CHELPG property stage serially, using MORead/NoIter.
-        serial=dict(settings) if isinstance(settings,dict) else settings.to_dict()
-        serial['cores']=1
-        log('CHELPG: отдельная последовательная ORCA-стадия из сохранённого GBW, MORead/NoIter; без повторной оптимизации/SCF.')
-        charge_result=_calculate(elements,xyz,charge,multiplicity,serial,folder/'chelpg',log,charges='chelpg',point_charges=point_charges,ghosts=ghosts,restart=folder/'job.gbw')
-        result['charges']['chelpg']=charge_result['charges']['chelpg']
-        result['chelpg_provenance']={'engine':'ORCA','execution':'serial MORead/NoIter from converged parallel GBW','folder':str(folder/'chelpg'),'ranks':1,'input_file':'chelpg/job.inp','output_file':'chelpg/orca.out','settings':{k:serial.get(k,d) for k,d in [('chelpg_step_a',.3),('chelpg_overage_a',2.8),('chelpg_radii','BW'),('chelpg_dipole',False)]}}
     if charges and charges not in result['charges']:raise OrcaError('ORCA не записала запрошенные заряды '+charges+': '+str(output),'missing_property',output)
     if polarizability and 'polarizability_au' not in result:raise OrcaError('ORCA не записала поляризуемость: '+str(output),'missing_property',output)
     atomic_json(folder/'result.json',result)

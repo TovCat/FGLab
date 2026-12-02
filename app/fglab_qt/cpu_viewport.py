@@ -81,7 +81,8 @@ class CPUViewport(QWidget):
         dipole=None if self.dipole is None else tuple(tuple(p) for p in self.dipole)
         vectors=tuple((tuple(a),tuple(b)) for a,b in self.vector_endpoints)
         style=(getattr(self,'molecule_style','ball_stick'),getattr(self,'atom_scale',1.),getattr(self,'hide_hydrogens',False))
-        signature=(self.model_signature(),camera.snapshot(),size,selected,numbering,feedback,atom_colors,labels,dipole,vectors,style)
+        axes=getattr(self,'show_world_axes',False)
+        signature=(self.model_signature(),camera.snapshot(),size,selected,numbering,feedback,atom_colors,labels,dipole,vectors,(*style,axes))
         if signature==self.frame_key and self.image is not None:
             self.framePrepared.emit();return
         if signature==self.pending and not self.worker.idle():return
@@ -96,7 +97,7 @@ class CPUViewport(QWidget):
         self.pending=signature
         def render(cancel):
             from .editor_cpu import picture
-            image=picture(m,camera,lines,colors,*size,selected,numbering,preview,atom_colors=atom_colors,world_labels=labels,dipole=dipole,world_vectors=vectors,molecule_style=style[0],atom_scale=style[1],hide_hydrogens=style[2])
+            image=picture(m,camera,lines,colors,*size,selected,numbering,preview,atom_colors=atom_colors,world_labels=labels,dipole=dipole,world_vectors=vectors,molecule_style=style[0],atom_scale=style[1],hide_hydrogens=style[2],world_axes=axes)
             return signature,image.size,image.tobytes()
         self._queue_cpu(signature,render)
     def accept(self,value):

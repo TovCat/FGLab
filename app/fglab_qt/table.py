@@ -1,5 +1,7 @@
 """Immutable table snapshots, with per-cell notifications for stable row IDs."""
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, Qt
+from PySide6.QtGui import QKeySequence
+from PySide6.QtWidgets import QApplication,QTableView
 
 
 class SnapshotTable(QAbstractTableModel):
@@ -44,3 +46,24 @@ class SnapshotTable(QAbstractTableModel):
             self.beginResetModel()
             self.ids, self.rows = ids, rows
             self.endResetModel()
+
+class CopyableCellTable(QTableView):
+    """Native row/column navigation, with a TSV copy of the selected cells."""
+    def __init__(self,parent=None):
+        super().__init__(parent)
+        self.setSelectionBehavior(self.SelectionBehavior.SelectItems)
+        self.setSelectionMode(self.SelectionMode.ExtendedSelection)
+        self.setEditTriggers(self.EditTrigger.NoEditTriggers)
+
+    def copy_selection(self):
+        items=self.selectedIndexes()
+        if not items:return False
+        cells={(i.row(),i.column()):str(i.data() or '') for i in items}
+        rows=sorted({r for r,c in cells});columns=sorted({c for r,c in cells})
+        QApplication.clipboard().setText('\n'.join('\t'.join(cells.get((r,c),'') for c in columns) for r in rows))
+        return True
+
+    def keyPressEvent(self,event):
+        if event.matches(QKeySequence.StandardKey.Copy) and self.copy_selection():
+            event.accept();return
+        super().keyPressEvent(event)

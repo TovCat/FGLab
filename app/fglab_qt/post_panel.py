@@ -508,8 +508,8 @@ class DensityPostprocessingPanel(PostResults,FukuiControls,PopulationControls,Po
                 style.update(json.loads(style_file.read_text(encoding='utf-8-sig')))
             from fglab_core.surface_diffusion import smooth
             from fglab_core.project_store import atomic_json
-            self.preview.set_colored_surface(t, rgba(smooth(t, values, style.get('smoothing_a', 0)), style, 0.8), norm)
-            self.preview.surface_scalar = {'triangles': t, 'values': values, 'normals': norm, 'style': style, 'units': FIELDS[self.summary['overlay']][1], 'save_style': lambda value: atomic_json(style_file, value)}
+            layer = {'triangles': t, 'values': values, 'normals': norm, 'style': style, 'units': FIELDS[self.summary['overlay']][1], 'save_style': lambda value: atomic_json(style_file, value)}
+            self.preview.set_colored_surface(t, rgba(smooth(t, values, style.get('smoothing_a', 0)), style, 0.8), norm, scalar=layer)
         else:
             colors = np.array([to_rgba('#dc2929' if sign > 0 else '#124acb', 0.8) for sign in p['phase']]).reshape(-1, 4)
             self.preview.set_colored_surface(t, colors, norm)

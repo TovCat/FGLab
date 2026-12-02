@@ -7,7 +7,7 @@ import numpy as np
 from PySide6.QtCore import Qt,QTimer,QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QFormLayout,QGroupBox,QComboBox,
-    QLineEdit,QPushButton,QLabel,QCheckBox,QDialog,QSlider,QDoubleSpinBox,QTableView,QAbstractItemView,QFileDialog)
+    QLineEdit,QPushButton,QLabel,QCheckBox,QDialog,QSlider,QTableView,QAbstractItemView,QFileDialog)
 from .workers import LatestWorker
 from .detail_rows import DetailRows
 from .wizard_forms import variables
@@ -44,10 +44,11 @@ class BoundaryDialog(QDialog):
 class EnergyDisplayDialog(QDialog):
     def __init__(self,owner):
         from . import compact_dialog as compact
+        from .scientific_drawing import number
         super().__init__(owner.host);self.owner=owner;self.setWindowTitle('Настройки отрисовки · Энергия');root,column=compact.body(self);group=compact.group('Поверхность энергии');column.addWidget(group);form=compact.form();group.layout().addLayout(form)
         self.choice=QComboBox();self.choice.addItems(owner.result_titles());self.choice.setCurrentText(owner.component.get());form.addRow('Компонента',self.choice)
         self.alpha=QSlider(Qt.Orientation.Horizontal);self.alpha.setRange(5,100);self.alpha.setValue(round(owner.alpha*100));row=QHBoxLayout();row.addWidget(self.alpha,1);self.alpha_label=QLabel(f'{self.alpha.value()}%');row.addWidget(self.alpha_label);form.addRow('Непрозрачность',row);self.alpha.valueChanged.connect(lambda v:self.alpha_label.setText(f'{v}%'))
-        self.relief=QCheckBox('Рельеф энергии');self.relief.setChecked(owner.relief);form.addRow(self.relief);self.gain=QDoubleSpinBox();self.gain.setRange(0,100);self.gain.setDecimals(3);self.gain.setSingleStep(.01);self.gain.setValue(owner.gain);self.gain.setEnabled(owner.relief);self.relief.toggled.connect(self.gain.setEnabled);form.addRow('Множитель, Å/(кДж/моль)',self.gain);done,cancel=compact.footer(self,root,apply=self.commit,apply_text='Готово');cancel.hide();compact.fit(self,460)
+        self.relief=QCheckBox('Рельеф энергии');self.relief.setChecked(owner.relief);form.addRow(self.relief);self.gain=number(0,100,owner.gain);self.gain.setEnabled(owner.relief);self.relief.toggled.connect(self.gain.setEnabled);form.addRow('Множитель, Å/(кДж/моль)',self.gain);done,cancel=compact.footer(self,root,apply=self.commit,apply_text='Готово');cancel.hide();compact.fit(self,460)
         self.source=owner.data
         self.preview_timer=QTimer(self);self.preview_timer.setSingleShot(True);self.preview_timer.setInterval(35);self.preview_timer.timeout.connect(self.preview)
         for signal in (self.choice.currentIndexChanged,self.alpha.valueChanged,self.relief.toggled,self.gain.valueChanged):

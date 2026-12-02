@@ -18,7 +18,7 @@ def ensure():
     if ok:
         return str(python)
     conda=os.environ.get('FGLAB_CONDA') or shutil.which('conda') or str(root.parent/'miniforge'/('Scripts/conda.exe' if os.name=='nt' else 'bin/conda'))
-    config=json.loads(Path(__file__).resolve().parents[1].joinpath('source/runtime-dependencies.json').read_text())
+    config=json.loads(Path(__file__).resolve().parent.joinpath('source/runtime-dependencies.json').read_text())
     if env.exists() and not (env/'conda-meta/history').is_file():env.rename(env.with_name(env.name+'.incomplete-'+__import__('uuid').uuid4().hex))
     command=[conda,'install' if (env/'conda-meta/history').is_file() else 'create','-y','-p',str(env),'--override-channels','--strict-channel-priority','-c',config['channel'],*config['packages'],*config.get('windows_packages',[])]
     stage=Stage(17,23,'Установка зависимостей интерфейса', estimated=False)

@@ -3,7 +3,7 @@ import copy
 from pathlib import Path
 import numpy as np
 from PySide6.QtCore import Signal,QTimer,Qt
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QComboBox,QCheckBox,QPushButton,QFileDialog,QScrollArea
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QBoxLayout,QLabel,QLineEdit,QComboBox,QCheckBox,QPushButton,QFileDialog,QScrollArea
 from matplotlib.figure import Figure
 from .plots import ScientificCanvas
 from .table import SnapshotTable
@@ -19,56 +19,86 @@ def ir_data(ir,values):
             raise ValueError('Пределы осей должны быть конечными и возрастать.')
     frequencies=np.asarray(ir['frequencies_cm1'],float)
     intensities=ir.get('intensities_kmmol')
-    if intensities is None:return {'curve':None,'sticks':[],'values':values}
+    if intensities is None or not np.any(frequencies>0):
+        return {'curve':None,'sticks':[],'values':values}
     x,y=ir_curve(frequencies,intensities,float(values['width']))
-    x,y=convert_axis(x,y,'cm⁻¹',values['unit'])
-    sx,sy=convert_axis(frequencies,np.asarray(intensities,float),'cm⁻¹',values['unit'])
-    return {'curve':(x,y),'sticks':[[(a,0),(a,b)] for a,b in zip(sx,sy)],'values':values}
+    return ir_plot(frequencies,convert_axis(x,y,'cm⁻¹',values['unit']),values)
+
+
+def ir_plot(frequencies,curve,values):
+    from fglab_core.uv_spectrum import coordinates
+    sticks=[]
+    if curve is not None:
+        frequencies=np.asarray(frequencies,float)
+        poles=coordinates(frequencies[frequencies>0],'cm⁻¹',values['unit'])
+        heights=np.interp(poles,*curve,left=0,right=0)
+        sticks=[[(a,0),(a,b)] for a,b in zip(poles,heights)]
+    return {'curve':curve,'sticks':sticks,'values':values}
+
 
 
 class SpectrumPanel(QWidget):
     changed=Signal()
     failed=Signal(object)
-    def __init__(self,parent=None,*,group_bounds=False):
-        super().__init__(parent);self.source=None;self.identity=None;self.current=None;self.revision=0;self._sync=False
+    modeChanged=Signal(object)
+    def __init__(self,parent=None,*,group_bounds=False,peak_markers=True):
+        super().__init__(parent);self.source=None;self.identity=None;self.current=None;self.revision=0;self._sync=False;self.manual_bounds=set();self._selected_mode=None
         self.worker=LatestWorker(self);self.worker.ready.connect(self.apply);self.worker.failed.connect(self.error)
         self.io=LatestWorker(self);self.io.ready.connect(lambda value:self.status.setText('Сохранено: '+str(value)));self.io.failed.connect(self.error)
         self.timer=QTimer(self);self.timer.setSingleShot(True);self.timer.timeout.connect(self.request)
         root=QVBoxLayout(self);root.setContentsMargins(0,0,0,0);root.setSpacing(4)
         controls=QWidget();top=QVBoxLayout(controls);top.setContentsMargins(0,0,0,0);top.setSpacing(4)
-        scroll=QScrollArea();scroll.setWidgetResizable(True);scroll.setFrameShape(QScrollArea.Shape.NoFrame);scroll.setFixedHeight(82)
+        scroll=QScrollArea();self.control_scroll=scroll;scroll.setWidgetResizable(True);scroll.setFrameShape(QScrollArea.Shape.NoFrame);scroll.setFixedHeight(82)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded);scroll.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);scroll.setWidget(controls);root.addWidget(scroll)
         row=QHBoxLayout();row.addWidget(QLabel('FWHM, см⁻¹'));self.fwhm=QLineEdit('15');self.fwhm.setFixedWidth(60);self.fwhm.setToolTip('Ширина гауссовой линии на половине высоты.');row.addWidget(self.fwhm)
         self.unit=QComboBox();self.unit.addItems(['cm⁻¹','eV','nm']);self.unit.setToolTip('Единицы оси X с сохранением интегральной интенсивности.');row.addWidget(self.unit)
-        self.show_sticks=QCheckBox('Линии частот');self.show_sticks.setToolTip('Показать отдельные частоты и их интенсивности.');row.addWidget(self.show_sticks);row.addStretch()
+        self.show_sticks=QCheckBox('Линии частот');self.show_sticks.setToolTip('Провести линии от нуля до кривой в точках колебательных частот.');row.addWidget(self.show_sticks);row.addStretch()
         self.exports=[]
         for title,kind in [('PNG','png'),('SVG','svg'),('CSV','csv')]:
             b=QPushButton(title);b.setToolTip('Сохранить текущий спектр: '+title+'.');b.clicked.connect(lambda checked=False,k=kind:self.export(k));row.addWidget(b);self.exports.append(b)
         top.addLayout(row)
         row=QHBoxLayout();self.bounds={};groups={};self.bounds_grouped=group_bounds
+        inverted=row
         if group_bounds:
             from PySide6.QtWidgets import QGroupBox
-            scroll.setFixedHeight(111)
+            self.axes_controls=QBoxLayout(QBoxLayout.Direction.LeftToRight)
+            self.axes_controls.setSpacing(6)
+            boxes=QWidget();row=QHBoxLayout(boxes);row.setContentsMargins(0,0,0,0)
+            self.axes_boxes=boxes
+            self.axes_tools=QWidget();inverted=QHBoxLayout(self.axes_tools);inverted.setContentsMargins(0,0,0,0)
+            self.axes_controls.addWidget(boxes,1);self.axes_controls.addWidget(self.axes_tools)
             for axis_name in ('x','y'):
-                box=QGroupBox('Ось '+axis_name.upper());line=QHBoxLayout(box);line.setContentsMargins(6,10,6,3);groups[axis_name]=line;row.addWidget(box)
+                box=QGroupBox('Ось '+axis_name.upper());line=QHBoxLayout(box);line.setContentsMargins(6,10,6,3)
+                groups[axis_name]=line;row.addWidget(box,1)
         for key,title in [('xmin','X от'),('xmax','до'),('ymin','Y от'),('ymax','до')]:
-            line=groups.get(key[0],row);line.addWidget(QLabel(('от' if key.endswith('min') else 'до') if groups else title));field=QLineEdit();field.setMaximumWidth(85);field.setToolTip('Пустое поле оставляет автоматический предел оси.');self.bounds[key]=field;line.addWidget(field);field.textEdited.connect(self.schedule)
+            line=groups.get(key[0],row)
+            line.addWidget(QLabel(('от' if key.endswith('min') else 'до') if groups else title))
+            field=QLineEdit();field.setMaximumWidth(89)
+            if group_bounds:field.setMinimumWidth(74)
+            field.setToolTip('Пустое поле оставляет автоматический предел оси.');self.bounds[key]=field;line.addWidget(field)
+            field.textEdited.connect(lambda text,k=key:self.edit_bound(k,text))
+            field.editingFinished.connect(self.sync_visible_bounds)
         self.invert_x=QCheckBox('Обратить X');self.invert_x.setChecked(True);self.invert_x.setToolTip('Отобразить ось X в обратном направлении.')
         self.invert_y=QCheckBox('Обратить Y');self.invert_y.setChecked(True);self.invert_y.setToolTip('Отобразить ось Y в обратном направлении.')
-        row.addWidget(self.invert_x);row.addWidget(self.invert_y)
-        reset=QPushButton('Авто');reset.setToolTip('Сбросить пределы обеих осей.');reset.clicked.connect(self.reset_bounds);row.addWidget(reset);top.addLayout(row)
-        self.figure=Figure(figsize=(8,4),dpi=100);self.axis=self.figure.add_subplot()
-        self.line,=self.axis.plot([],[],color='#176e79');self.marker=self.axis.axvline(0,color='#c95f48',alpha=.6,visible=False)
+        inverted.addWidget(self.invert_x);inverted.addWidget(self.invert_y)
+        reset=QPushButton('Авто');reset.setToolTip('Сбросить пределы обеих осей.');reset.clicked.connect(self.reset_bounds);inverted.addWidget(reset)
+        top.addLayout(self.axes_controls if group_bounds else row)
+        self._studio=False
+        self.figure=Figure(figsize=(8,4),dpi=100,layout='constrained' if group_bounds else None);self.axis=self.figure.add_subplot()
+        self.line,=self.axis.plot([],[],color='#176e79')
+        if peak_markers:self.marker,=self.axis.plot([],[],color='#a84836',alpha=.78,visible=False)
+        else:self.marker=self.axis.axvline(0,color='#c95f48',alpha=.6,visible=False)
         self.sticks=self.axis.vlines([],[],[],color='#c95f48',alpha=.6,linewidth=.8)
         self.plot=ScientificCanvas(self.figure);root.addWidget(self.plot,1)
         self.table=ClearableTable();self.table.setMaximumHeight(140);self.table.setToolTip('Частоты колебаний; повторный клик снимает выбор моды.')
         self.model=SnapshotTable(('№','Частота · см⁻¹','Интенсивность · км/моль','Мода'),self.table);self.table.setModel(self.model)
         self.table.setSelectionBehavior(self.table.SelectionBehavior.SelectRows);self.table.setSelectionMode(self.table.SelectionMode.SingleSelection)
-        self.table.verticalHeader().hide();self.table.setColumnWidth(0,40);self.table.setColumnWidth(1,145);self.table.setColumnWidth(2,205)
+        self.table.verticalHeader().hide();self.table.setColumnWidth(0,40);self.table.setColumnWidth(1,130);self.table.setColumnWidth(2,204)
         self.table.horizontalHeader().setStretchLastSection(True);root.addWidget(self.table)
         self.status=QLabel('');root.addWidget(self.status)
         self.table.selectionModel().selectionChanged.connect(self.mode_selected)
         self.cid=self.plot.mpl_connect('button_press_event',self.pick_mode)
+        if group_bounds:self.plot.mpl_connect('draw_event',self.sync_visible_bounds)
         self.fwhm.textEdited.connect(self.schedule);self.unit.currentTextChanged.connect(self.unit_changed)
         for control in (self.show_sticks,self.invert_x,self.invert_y):control.toggled.connect(self.schedule)
         self._enable_exports(False)
@@ -76,6 +106,7 @@ class SpectrumPanel(QWidget):
     def use_molecule_result_studio(self):
         """Called only when the original panel is placed in Molecule's dialog."""
         from . import molecule_result_studio as studio
+        self._studio=True
         root=self.layout();scroll=root.itemAt(0).widget()
         rows=scroll.widget().layout()
         toolbar=rows.itemAt(0).layout()
@@ -90,27 +121,60 @@ class SpectrumPanel(QWidget):
         root.setSpacing(8)
         self.table.setAlternatingRowColors(True)
         self.table.setMaximumHeight(180)
+        self.arrange_axes()
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        self.arrange_axes()
+
+    def arrange_axes(self):
+        if not hasattr(self,'axes_controls'):return
+        width=self.width()
+        required=self.axes_boxes.minimumSizeHint().width()+self.axes_tools.minimumSizeHint().width()+30
+        compact=width<required
+        direction=QBoxLayout.Direction.TopToBottom if compact else QBoxLayout.Direction.LeftToRight
+        if self.axes_controls.direction()!=direction:self.axes_controls.setDirection(direction)
+        height=(123 if self._studio else 111)+(38 if compact else 0)
+        if self.control_scroll.height()!=height:self.control_scroll.setFixedHeight(height)
+
+    def edit_bound(self,key,text):
+        if text.strip():self.manual_bounds.add(key)
+        else:self.manual_bounds.discard(key)
+        self.schedule()
+
+    def sync_visible_bounds(self,event=None):
+        if not self.bounds_grouped or not self.current or self._sync:return
+        visible=(*sorted(self.axis.get_xlim()),*sorted(self.axis.get_ylim()))
+        for (key,field),value in zip(self.bounds.items(),visible):
+            if key not in self.manual_bounds:
+                if not field.hasFocus():
+                    fmt=field.fontMetrics();room=max(27,field.width()-19)
+                    for precision in range(9,2,-1):
+                        text=format(value,f'.{precision}g')
+                        if fmt.horizontalAdvance(text)<=room:break
+                    if field.text()!=text:
+                        field.setText(text);field.setCursorPosition(0)
 
     def values(self):
         return {'width':self.fwhm.text(),'unit':self.unit.currentText(),'invert_x':self.invert_x.isChecked(),
-            'invert_y':self.invert_y.isChecked(),'sticks':self.show_sticks.isChecked(),**{k:v.text() for k,v in self.bounds.items()}}
+            'invert_y':self.invert_y.isChecked(),'sticks':self.show_sticks.isChecked(),**{k:v.text() if not self.bounds_grouped or k in self.manual_bounds else '' for k,v in self.bounds.items()}}
     def _enable_exports(self,state):
         for b in self.exports:b.setEnabled(state)
     def bind(self,ir,curve,identity):
-        self.worker.switch_project();self.timer.stop();self.identity=identity;self.source=copy.deepcopy(ir);self.current=None;self._sync=True
+        self.worker.switch_project();self.timer.stop();self.identity=identity;self.source=copy.deepcopy(ir);self.current=None;self._sync=True;self.manual_bounds.clear();self._selected_mode=None
         self.table.clearSelection();self.fwhm.setText('15');self.unit.setCurrentText('cm⁻¹');self.show_sticks.setChecked(False)
         self.invert_x.setChecked(True);self.invert_y.setChecked(True)
         for field in self.bounds.values():field.clear()
         frequencies=ir.get('frequencies_cm1',[]) if ir else [];intensities=ir.get('intensities_kmmol') if ir else None
         rows=tuple((i+1,f'{f:.3f}','—' if intensities is None else f'{intensities[i]:.4f}','мнимая' if f<0 else 'вещественная') for i,f in enumerate(frequencies))
         self.model.bind_snapshot(tuple(range(len(rows))),rows);self._sync=False
-        self.apply({'identity':identity,'curve':curve,'sticks':[],'values':self.values()})
+        self.apply(dict(ir_plot(frequencies,curve,self.values()),identity=identity))
     def clear(self):
-        self.worker.switch_project();self.timer.stop();self.source=None;self.identity=None;self.current=None
+        self.worker.switch_project();self.timer.stop();self.source=None;self.identity=None;self.current=None;self.manual_bounds.clear();self._selected_mode=None
         self.line.set_data([],[]);self.sticks.set_segments([]);self.marker.set_visible(False);self.table.clearSelection();self.model.bind_snapshot((),())
         self.plot.invalidate_frame();self._enable_exports(False)
     def reset_bounds(self):
-        self._sync=True
+        self.manual_bounds.clear();self._sync=True
         for field in self.bounds.values():field.clear()
         self._sync=False;self.schedule()
     def unit_changed(self,*args):
@@ -131,7 +195,7 @@ class SpectrumPanel(QWidget):
         self.axis.set(xlabel=values['unit'],ylabel='Плотность интенсивности',title='ИК-спектр')
         self.axis.relim(visible_only=True);self.axis.autoscale(enable=True);self.axis.set_xlim(sorted(self.axis.get_xlim()));self.axis.set_ylim(sorted(self.axis.get_ylim()))
         limits(self.axis,**{k:values[k] for k in ('xmin','xmax','ymin','ymax','invert_x','invert_y')})
-        self.mode_selected();self.revision+=1;self.plot.invalidate_frame();self.plot.draw_idle();self.changed.emit()
+        self.mode_selected();self.sync_visible_bounds();self.revision+=1;self.plot.invalidate_frame();self.plot.draw_idle();self.changed.emit()
         self.status.setText('' if curve is not None else 'В результате нет интенсивностей ИК.')
         self._enable_exports(curve is not None)
     def mode_selected(self,*args):
@@ -139,12 +203,16 @@ class SpectrumPanel(QWidget):
         rows=self.table.selectionModel().selectedRows()
         selected=rows[0].row() if len(rows)==1 else None
         frequencies=(self.source or {}).get('frequencies_cm1',[])
-        visible=selected is not None and selected<len(frequencies) and frequencies[selected]>0 and self.current is not None
+        curve=self.current['curve'] if self.current else None
+        visible=selected is not None and selected<len(frequencies) and frequencies[selected]>0 and curve is not None
         self.marker.set_visible(visible)
         if visible:
             from fglab_core.uv_spectrum import coordinates
-            x=float(coordinates([frequencies[selected]],'cm⁻¹',self.current['values']['unit'])[0]);self.marker.set_xdata([x,x])
+            x=float(coordinates([frequencies[selected]],'cm⁻¹',self.current['values']['unit'])[0])
+            self.marker.set_data([x,x],[0,float(np.interp(x,*curve,left=0,right=0))])
         self.plot.invalidate_frame();self.plot.draw_idle()
+        if self._selected_mode!=selected:
+            self._selected_mode=selected;self.modeChanged.emit(selected)
     def pick_mode(self,event):
         if self.table.selectionModel().hasSelection():self.table.clearSelection();return
         if event.inaxes is not self.axis or event.xdata is None or not self.source or not self.current:return

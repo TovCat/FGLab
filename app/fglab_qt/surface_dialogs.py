@@ -1,7 +1,7 @@
 """Source Surface auxiliary controls hosted by Qt, without Tk windows."""
 from dataclasses import fields
 from .auxiliary_dialog import present
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt,QTimer
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QFormLayout,QGroupBox,QLabel,
     QLineEdit,QComboBox,QPushButton,QSlider,QTableWidget,QTableWidgetItem,QDialogButtonBox)
 from fglab_core.models import Settings,integer_value
@@ -75,12 +75,32 @@ class MolecularStatesDialog(QDialog):
 
 class PotentialDisplayDialog(QDialog):
     def __init__(self,owner):
-        from PySide6.QtWidgets import QCheckBox,QDoubleSpinBox
+        from PySide6.QtWidgets import QCheckBox
+        from .scientific_drawing import number
         from . import compact_dialog as compact
         super().__init__(owner);self.setWindowTitle('Настройки отрисовки · Потенциал');self.owner=owner;root,column=compact.body(self);group=compact.group('Поверхность потенциала');column.addWidget(group);form=compact.form();group.layout().addLayout(form)
         self.alpha=QSlider(Qt.Orientation.Horizontal);self.alpha.setRange(5,100);self.alpha.setValue(round(owner.potential_alpha*100));row=QHBoxLayout();row.addWidget(self.alpha,1);self.alpha_label=QLabel(f'{self.alpha.value()}%');row.addWidget(self.alpha_label);form.addRow('Непрозрачность',row)
-        self.relief=QCheckBox('Рельеф потенциала');self.relief.setChecked(owner.potential_relief);form.addRow(self.relief);self.gain=QDoubleSpinBox();self.gain.setRange(0,100);self.gain.setSingleStep(.1);self.gain.setValue(owner.potential_gain);self.gain.setEnabled(owner.potential_relief);form.addRow('Множитель, Å/В',self.gain)
-        self.alpha.valueChanged.connect(lambda v:self.alpha_label.setText(f'{v}%'));self.relief.toggled.connect(self.gain.setEnabled);compact.footer(self,root,apply=self.commit);compact.fit(self,460)
+        self.relief=QCheckBox('Рельеф потенциала');self.relief.setChecked(owner.potential_relief);form.addRow(self.relief);self.gain=number(0,100,owner.potential_gain);self.gain.setEnabled(owner.potential_relief);form.addRow('Множитель, Å/В',self.gain)
+        self.alpha.valueChanged.connect(lambda v:self.alpha_label.setText(f'{v}%'));self.relief.toggled.connect(self.gain.setEnabled)
+        self.source=(getattr(owner,'data',None),getattr(owner,'folder',None))
+        self.preview_timer=QTimer(self);self.preview_timer.setSingleShot(True);self.preview_timer.setInterval(45);self.preview_timer.timeout.connect(self.preview)
+        for signal in (self.alpha.valueChanged,self.relief.toggled,self.gain.valueChanged):
+            signal.connect(lambda *_:self.preview_timer.start())
+        self.applied=None;done,cancel=compact.footer(self,root,apply=self.commit,apply_text='Готово');cancel.hide();compact.fit(self,460)
+
+    def preview(self):
+        self.preview_timer.stop();owner=self.owner
+        if getattr(owner,'data',None) is not self.source[0] or getattr(owner,'folder',None)!=self.source[1]:return False
+        draft=(self.alpha.value()/100,self.relief.isChecked(),self.gain.value())
+        if draft!=self.applied:
+            owner.potential_alpha,owner.potential_relief,owner.potential_gain=draft
+            self.applied=draft;owner.schedule_potential();owner.changed.emit()
+        return True
+
     def commit(self):
-        self.owner.potential_alpha=self.alpha.value()/100;self.owner.potential_relief=self.relief.isChecked();self.owner.potential_gain=self.gain.value();self.owner.schedule_potential();self.owner.changed.emit();self.accept()
+        if self.preview():self.accept()
+
+    def reject(self):
+        self.preview_timer.stop();super().reject()
+
     def update(self,key,value):setattr(self.owner,key,value);self.owner.schedule_potential();self.owner.changed.emit()

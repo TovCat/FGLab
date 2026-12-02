@@ -46,7 +46,7 @@ def main():
         if config['demo']:
             from hashlib import sha256
             files=[Path(__file__).resolve().parent/'fglab_qt'/name for name in tuple(p.name for p in sorted((ROOT/'fglab_qt').glob('interface_demo*.py')))]
-            files+=sorted((ROOT.parent/'examples').glob('*.cif'))
+            files+=sorted((ROOT/'fglab_qt/assets/demo_data').glob('*.cif'))
             dataset={'kind':'synthetic_demo','sha256':sha256(''.join(sha_file(f) for f in files).encode()).hexdigest()}
         profiler=UiProfiler(session/'capture/performance',profile_key,dataset,PROCESS_ORIGIN,config['preferences'])
     w=MainWindow(ROOT.parent,config['preferences']);w._skip_project_prompt=True;w.resize(1440,871);w.setWindowTitle('FGLab · ДЕМО-ДАННЫЕ · тест интерфейса');w.server_timer.stop();w.server_probe.close();w.autosave_timer.stop()

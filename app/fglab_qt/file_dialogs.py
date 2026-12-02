@@ -35,13 +35,14 @@ class ProjectSaveDialog(QFileDialog):
         QDialog.accept(self)
 
 
-def open_dialog(parent,title,initial='',filters='',*,save_project=False):
+def open_dialog(parent,title,initial='',filters='',*,save_project=False,save_file=False):
     # Set the option before any other configuration: use the same themed
     # widgets on Windows and Linux, independent of the OS file-dialog palette.
+    saving=save_project or save_file
     dialog=(ProjectSaveDialog if save_project else QFileDialog)(parent)
     dialog.setOption(QFileDialog.Option.DontUseNativeDialog,True)
-    dialog.setWindowTitle(title);dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave if save_project else QFileDialog.AcceptMode.AcceptOpen)
-    dialog.setFileMode(QFileDialog.FileMode.AnyFile if save_project else QFileDialog.FileMode.ExistingFile)
+    dialog.setWindowTitle(title);dialog.setAcceptMode(QFileDialog.AcceptMode.AcceptSave if saving else QFileDialog.AcceptMode.AcceptOpen)
+    dialog.setFileMode(QFileDialog.FileMode.AnyFile if saving else QFileDialog.FileMode.ExistingFile)
     if filters:dialog.setNameFilters(filters.split(';;'))
     if initial:
         target=Path(initial)
@@ -54,7 +55,7 @@ def open_dialog(parent,title,initial='',filters='',*,save_project=False):
     dialog.setLabelText(QFileDialog.DialogLabel.FileName,'Название проекта:' if save_project else 'Имя файла:')
     dialog.setLabelText(QFileDialog.DialogLabel.FileType,'Тип файлов:')
     dialog.setLabelText(QFileDialog.DialogLabel.LookIn,'Папка:')
-    dialog.setLabelText(QFileDialog.DialogLabel.Accept,'Сохранить' if save_project else 'Открыть')
+    dialog.setLabelText(QFileDialog.DialogLabel.Accept,'Сохранить' if saving else 'Открыть')
     dialog.setLabelText(QFileDialog.DialogLabel.Reject,'Отмена')
 
     p=palette(preferences(parent) if parent else {})
@@ -84,7 +85,7 @@ def open_dialog(parent,title,initial='',filters='',*,save_project=False):
     QPushButton[openPrimary="true"]:enabled {{background:{p['accent']};color:{p['accentInk']};border-color:{p['accent']};}}
     """)
     buttons=dialog.findChild(QDialogButtonBox)
-    primary=buttons.button(QDialogButtonBox.StandardButton.Save if save_project else QDialogButtonBox.StandardButton.Open) if buttons else None
+    primary=buttons.button(QDialogButtonBox.StandardButton.Save if saving else QDialogButtonBox.StandardButton.Open) if buttons else None
     if primary:primary.setProperty('openPrimary',True)
     if save_project:
         from PySide6.QtWidgets import QLabel
@@ -120,4 +121,18 @@ def get_project_destination(parent,initial,name=''):
     if name:dialog.selectFile(name)
     try:
         return dialog.destination if dialog.exec()==QDialog.DialogCode.Accepted else None
+    finally:dialog.deleteLater()
+
+def get_save_file_name(parent,title,initial='',filters=''):
+    dialog=open_dialog(parent,title,initial,filters,save_file=True)
+    def suffix(name_filter):
+        import re
+        ext=re.search(r'\*\.([A-Za-z0-9]+)',name_filter)
+        dialog.setDefaultSuffix(ext[1] if ext else '')
+    suffix(dialog.selectedNameFilter());dialog.filterSelected.connect(suffix)
+    try:
+        if dialog.exec()==QDialog.DialogCode.Accepted:
+            paths=dialog.selectedFiles()
+            if paths:return paths[0],dialog.selectedNameFilter()
+        return '',''
     finally:dialog.deleteLater()

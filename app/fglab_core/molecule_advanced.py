@@ -1,6 +1,7 @@
 """Validated ORCA property/optimizer controls. Defaults preserve native workflows."""
 import math,re
 from .models import InputError,integer_value
+from .orca_defaults import omitted
 DEFAULTS={
  'chelpg_radii':'BW','chelpg_dipole':False,'mbis_largeprint':False,'mbis_origin':'CenterOfEachAtom','mbis_origin_xyz':'0 0 0',
  'td_energy_tolerance':1e-6,'td_maxdim':5,'td_nguessmat':512,'td_print_threshold':.01,'td_nto':False,'td_nto_states':'','td_nto_threshold':1e-4,'td_lrcpcm':True,'td_cpcmeq':False,'td_ewin_custom':False,'td_ewin_min':-3.,'td_ewin_max':3.,
@@ -86,34 +87,43 @@ def validate(s):
     return s
 
 def geometry_lines(s):
-    out=[f' coordsys {get(s,"opt_coordsys")}',f' Step {get(s,"opt_step")}',f' cartfallback {boolean(s,"opt_cartfallback")}',f' MaxStep {float(get(s,"opt_maxstep")):.12g}',f' Trust {float(get(s,"opt_trust")):.12g}',f' Update {get(s,"opt_hessian_update")}']
-    if get(s,'opt_inhess')!='default':out.append(' InHess '+get(s,'opt_inhess'))
+    out=[f' cartfallback {boolean(s,"opt_cartfallback")}']
+    for key,native in [('opt_coordsys','coordsys'),('opt_step','Step'),('opt_maxstep','MaxStep'),('opt_trust','Trust'),('opt_hessian_update','Update')]:
+        if not omitted(s,key):out.append(f' {native} {get(s,key)}')
+    if not omitted(s,'opt_inhess') and get(s,'opt_inhess')!='default':out.append(' InHess '+get(s,'opt_inhess'))
     if get(s,'opt_calc_hess'):out.append(' Calc_Hess true')
-    if int(get(s,'opt_recalc_hess')):out.append(f' Recalc_Hess {int(get(s,"opt_recalc_hess"))}')
+    if not omitted(s,'opt_recalc_hess') and int(get(s,'opt_recalc_hess')):out.append(f' Recalc_Hess {int(get(s,"opt_recalc_hess"))}')
     if get(s,'opt_custom_tolerances'):
-        for key,native in [('opt_tol_e','TolE'),('opt_tol_maxg','TolMaxG'),('opt_tol_rmsg','TolRMSG'),('opt_tol_maxd','TolMaxD'),('opt_tol_rmsd','TolRMSD')]:out.append(f' {native} {float(get(s,key)):.12g}')
+        for key,native in [('opt_tol_e','TolE'),('opt_tol_maxg','TolMaxG'),('opt_tol_rmsg','TolRMSG'),('opt_tol_maxd','TolMaxD'),('opt_tol_rmsd','TolRMSD')]:
+            if not omitted(s,key):out.append(f' {native} {float(get(s,key)):.12g}')
     return out
 
 def response_lines(s):
     if not get(s,'cp_custom'):return []
     mapping={'cp_solver':'Z_Solver','cp_tolerance':'Z_Tol','cp_maxiter':'Z_MaxIter','cp_maxdiis':'Z_MaxDIIS','cp_shift':'Z_Shift','cp_grid_x':'Z_GridX','cp_grid_xc':'Z_GridXC','cp_intacc_x':'Z_IntAccX','cp_intacc_xc':'Z_IntAccXC','cp_cosx_alg':'Z_COSX_Alg'}
-    return [f' {native} {get(s,key)}' for key,native in mapping.items()]
+    return [f' {native} {get(s,key)}' for key,native in mapping.items() if not omitted(s,key)]
 
 def frequency_lines(s):
     from .frequency_scaling import native_scale
-    out=['%freq',f' ScalFreq {native_scale(s):.12g}']
+    mode=s.get('frequency_scale_mode','') if isinstance(s,dict) else getattr(s,'frequency_scale_mode','')
+    out=['%freq']
+    if mode!='off':out.append(f' ScalFreq {native_scale(s):.12g}')
     for key,native in [('freq_quasirrho','QuasiRRHO'),('freq_project_tr','ProjectTR'),('freq_trans_invar','TransInvar')]:out.append(f' {native} {boolean(s,key)}')
-    for key,native in [('freq_temperature_k','Temp'),('freq_pressure_atm','Pressure'),('freq_qrrho_ref_cm1','QRRHORefFreq'),('freq_cutoff_cm1','CutOffFreq')]:out.append(f' {native} {float(get(s,key)):.12g}')
+    for key,native in [('freq_temperature_k','Temp'),('freq_pressure_atm','Pressure'),('freq_qrrho_ref_cm1','QRRHORefFreq'),('freq_cutoff_cm1','CutOffFreq')]:
+        if not omitted(s,key):out.append(f' {native} {float(get(s,key)):.12g}')
     method=s.get('frequency_method','analytic') if isinstance(s,dict) else getattr(s,'frequency_method','analytic')
-    if method=='numerical':out.extend([f' Increment {float(get(s,"freq_increment_bohr")):.12g}',f' CentralDiff {boolean(s,"freq_central_diff")}',f' NumHessTransInvar {boolean(s,"freq_num_trans_invar")}'])
+    if method=='numerical':
+        if not omitted(s,'freq_increment_bohr'):out.append(f' Increment {float(get(s,"freq_increment_bohr")):.12g}')
+        out.extend([f' CentralDiff {boolean(s,"freq_central_diff")}',f' NumHessTransInvar {boolean(s,"freq_num_trans_invar")}'])
     return out+['end']
 
 def td_lines(s):
     out=[]
-    for key,native in [('td_energy_tolerance','ETol'),('td_maxdim','MaxDim'),('td_nguessmat','NGuessMat'),('td_print_threshold','TPrint')]:out.append(f' {native} {get(s,key)}')
+    for key,native in [('td_energy_tolerance','ETol'),('td_maxdim','MaxDim'),('td_nguessmat','NGuessMat'),('td_print_threshold','TPrint')]:
+        if not omitted(s,key):out.append(f' {native} {get(s,key)}')
     out.append(' DoNTO '+boolean(s,'td_nto'))
     if get(s,'td_nto'):
-        out.append(f' NTOThresh {float(get(s,"td_nto_threshold")):.12g}')
+        if not omitted(s,'td_nto_threshold'):out.append(f' NTOThresh {float(get(s,"td_nto_threshold")):.12g}')
         if get(s,'td_nto_states'):out.append(' NTOStates '+get(s,'td_nto_states'))
     if get(s,'td_ewin_custom'):out.append(f' EWin {float(get(s,"td_ewin_min")):.12g},{float(get(s,"td_ewin_max")):.12g}')
     solvent=s.get('solvent','gas') if isinstance(s,dict) else getattr(s,'solvent','gas')

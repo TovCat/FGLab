@@ -92,8 +92,8 @@ class DemoSession:
         from .molecule_data import ensure_project_manifest
         self.water=build_smiles('O',name='ДЕМО · вода');self.benzene=build_smiles('c1ccccc1',name='ДЕМО · бензол')
         file=self.store.job()/'DEMO_water.fgeom';save_project(self.water,file);self.source=self.store.import_input(file);self.link=file_link(self.store,self.source,'ДЕМО · вода')
-        self.cif=self.store.import_input(Path(__file__).resolve().parents[2]/'examples/nfhsa_test_methane.cif')
-        self.store.import_input(Path(__file__).resolve().parents[2]/'examples/formaldehyde_Zprime2_test.cif')
+        self.cif=self.store.import_input(Path(__file__).resolve().parent/'assets/demo_data/nfhsa_test_methane.cif')
+        self.store.import_input(Path(__file__).resolve().parent/'assets/demo_data/formaldehyde_Zprime2_test.cif')
         self.molecule_folder=self.store.root/'results/DEMO_molecule';self.summary=molecular_result(self.molecule_folder,self.water,self.source,self.link);self.store.bind_result(self.molecule_folder,[self.link]);ensure_project_manifest(self.store)
         from .interface_demo_molecule import prepare
         self.extra_results=prepare(self)

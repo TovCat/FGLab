@@ -11,7 +11,7 @@ def provenance(summary):
     return {'method':s.get('functional'),'basis':s.get('basis'),'charge':s.get('charge'),'multiplicity':s.get('multiplicity'),'solvent':summary.get('wavefunction_environment',s.get('solvent','gas')),'geometry_sha256':hashlib.sha256(json.dumps(xyz,separators=(',',':')).encode()).hexdigest(),'geometry_units':'angstrom','energy_hartree':summary.get('observables_energy_hartree',summary.get('energy_hartree')),'electronic_state':summary.get('observables_state',summary.get('electronic_state','ground reference')),'engine':summary.get('engine')}
 
 
-def collect(result,summary,folder,log=print,bond_indices=False,restored=False):
+def collect(result,summary,folder,log=print,restored=False):
     properties=dict(summary.get('electronic_properties',{}))
     for method,q in result.get('charges',{}).items():properties[method]={'charges_e':q,'definition':'ORCA native '+method,'units':'e'}
     for key in ('quadrupole','mayer','wiberg_lowdin'):

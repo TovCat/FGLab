@@ -11,13 +11,14 @@ try:
     import faulthandler
     faulthandler.enable(all_threads=True)
 except (OSError,RuntimeError):pass
-stage('FGLab application 0.8.0-92')
+from fglab_core import __version__
+stage('FGLab application '+__version__)
 
 def main():
     import argparse
     import json
     from pathlib import Path
-    parser = argparse.ArgumentParser(description='FGLab 0.8.0-92')
+    parser = argparse.ArgumentParser(description='FGLab '+__version__)
     parser.add_argument('--smoke-test',action='store_true')
     parser.add_argument('--server',action='store_true')
     parser.add_argument('--headless',action='store_true')

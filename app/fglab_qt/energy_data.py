@@ -54,10 +54,11 @@ def energy_scene(summary,data,field,snapshot,values,repeats,relief,alpha,cells,c
     m,n=repeats;elements,xyz,bonds=surface.tiled(int(central[0])*m,int(central[1])*n);check(cancel);scene=MolecularScene();scene.camera=Camera();scene.set_guest(elements,xyz,bonds,[]);scene.selection_labels=False;scene.seamless_surface=True;height=float((summary.get('pose') or snapshot.get('pose') or {})['gap_a']);gain=float(relief)
     if not np.isfinite(gain) or gain<0:raise ValueError('Множитель рельефа должен быть конечным и неотрицательным.')
     from .surface_colors import energy_palette
-    triangles,colors,normals=field.mesh(values,m,n,height,gain,float(alpha),cmap=energy_palette())
+    triangles,colors,normals,samples=field.mesh(values,m,n,height,gain,float(alpha),cmap=energy_palette(),with_samples=True)
     if len(triangles):scene.set_colored_surface(triangles,colors,normals)
     lines=cell_segments(field.lattice,m,n,height) if cells else np.empty((0,2,3));scene.world_lines=(lines,np.tile([0,0,0,1.],(len(lines),1)),np.full(len(lines),1.15));scene.world_labels=[];check(cancel)
-    return prepare(capture(scene),detached=True),len(triangles)
+    document=capture(scene);document['probe']={'values':samples,'units':'кДж/моль'}
+    return prepare(document,detached=True),len(triangles)
 
 def request_data(settings,state):
     from fglab_core.interaction import prepare_geometry

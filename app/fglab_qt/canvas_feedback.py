@@ -65,7 +65,7 @@ class GestureHelp(QToolButton):
         self.setAccessibleName('Жесты холста');self.setIconSize(QSize(17,17))
         self.setIcon(icon('studio_help','#446069',17,self.devicePixelRatioF()))
         border='1px solid #dce5e3' if outlined else '0'
-        focus='border-color:#709ff8;' if outlined else 'background:#eef4f2;'
+        focus='border-color:#709ff8;' if outlined and top<40 else 'background:#eef4f2;'
         self.setStyleSheet(f'QToolButton#canvasHelp{{background:#fff;border:{border};outline:0;border-radius:7px;padding:0;}}'
                            'QToolButton#canvasHelp:hover{background:#eef4f2;}QToolButton#canvasHelp:pressed{background:#dce9e4;}'
                            f'QToolButton#canvasHelp:focus{{{focus}}}')

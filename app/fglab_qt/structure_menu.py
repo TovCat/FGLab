@@ -6,6 +6,17 @@ from .icons import icon
 from fglab_core.gui_themes import palette
 
 
+def themed_menu(editor,p):
+    menu=QMenu(editor)
+    menu.setStyleSheet(f"""
+        QMenu {{background:{p['panel']};color:{p['ink']};border:1px solid {p['outline']};border-radius:7px;padding:4px;}}
+        QMenu::item {{padding:6px 21px 6px 29px;margin:0px 2px;border-radius:4px;}}
+        QMenu::item:selected {{background:{p['selected']};color:{p['selectionInk']};}}
+        QMenu::item:disabled {{color:{p['disabled']};background:transparent;}}
+        QMenu::separator {{height:1px;background:{p['outline']};margin:4px 7px;}}
+    """)
+    return menu
+
 def build(editor,point):
     canvas=editor.canvas;g=canvas.gestures;s=canvas.structure
     x,y=point.x(),point.y()
@@ -16,15 +27,7 @@ def build(editor,point):
     fragment=len(selected)>1 and (atom in selected if atom is not None else
              {bond.a,bond.b}<=selected if bond is not None else in_frame)
     p=editor.palette_roles or palette({})
-    menu=QMenu(editor)
-    # Qt keeps submenu navigation and keyboard focus. Only its appearance is themed.
-    menu.setStyleSheet(f"""
-        QMenu {{background:{p['panel']};color:{p['ink']};border:1px solid {p['outline']};border-radius:7px;padding:4px;}}
-        QMenu::item {{padding:6px 21px 6px 29px;margin:0px 2px;border-radius:4px;}}
-        QMenu::item:selected {{background:{p['selected']};color:{p['ink']};}}
-        QMenu::item:disabled {{color:{p['disabled']};background:transparent;}}
-        QMenu::separator {{height:1px;background:{p['outline']};margin:4px 7px;}}
-    """)
+    menu=themed_menu(editor,p)
     dpi=editor.devicePixelRatioF()
     def action(parent,title,key,call,shortcut='',enabled=True):
         control=parent.addAction(icon(key,p['ink'],16,dpi),title+('\t'+shortcut if shortcut else ''))
@@ -102,8 +105,10 @@ def build(editor,point):
             action(style,title,kind,lambda fn=change:editor.edit(fn),enabled=direction=='plain' or bond.order==1.)
         action(menu,'Удалить связь','erase',lambda:erase(edge=edge),'Delete')
     else:
-        action(menu,'Вставить','paste',lambda:editor.paste(center=world),'Ctrl+V',bool(QApplication.clipboard().text().strip()))
+        from .structure_commands import clipboard_kind
+        text=QApplication.clipboard().text();kind=clipboard_kind(text)
+        action(menu,'Вставить','paste',lambda:editor.paste(center=world,text=text),'Ctrl+V',kind in ('2d','3d','mol'))
         action(menu,'Вставить фрагмент','element',lambda:editor.insert_group(world))
-        action(menu,'Вставить SMILES','smiles',lambda:editor.paste_smiles(world))
+        action(menu,'Вставить SMILES','smiles',lambda:editor.paste(center=world,text=text),enabled=kind=='smiles')
         action(menu,'Выделить всё','select',editor.select_all,'Ctrl+A',bool(s.visible_ids))
     return menu

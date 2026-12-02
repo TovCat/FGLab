@@ -17,6 +17,9 @@ def conditions(settings,points):
     from .molecule_workflow import THEORY_KEYS
     from .geometry_constraints import parse as parse_constraints
     controls={k:getattr(settings,k) for k in THEORY_KEYS if k not in ('functional','basis','solvent','solvation_model')}
+    from .orca_defaults import omitted
+    native=sorted(k for k in controls if omitted(settings,k))
+    if native:controls['orca_defaults']=native
     controls['geometry_constraints']=json.loads(getattr(settings,'geometry_constraints','[]'))
     return {'controls':controls,'optimizer_thresholds':effective_thresholds(settings),'functional':method_name(settings.functional),'basis':basis_name(settings.basis),'charge':int(settings.charge),'multiplicity':int(settings.multiplicity),'solvent':'gas' if settings.calculation=='gibbs' else settings.solvent,'engine':'ORCA','version':discover().version,'method_identity':identity(settings),'grid':list(points),'scf_convergence':getattr(settings,'scf_convergence','verytight')}
 

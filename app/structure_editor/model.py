@@ -23,6 +23,8 @@ class Atom:
     label:str=''
     parent:int=0
     radicals:int=0
+    charge_angle:float|None=None  # radians in the diagram plane
+    radical_angle:float|None=None
 
 @dataclass
 class Bond:
@@ -73,7 +75,7 @@ class Structure:
         other.validate();offset=np.asarray(offset,float);mapping={}
         for a in other.atoms:mapping[a.id]=self.add_atom(a.element,np.array([a.x,a.y])+offset,a.charge,a.hydrogens)
         for a in other.atoms:
-            out=self.atom(mapping[a.id]);out.label=a.label;out.parent=mapping.get(a.parent,0);out.radicals=a.radicals
+            out=self.atom(mapping[a.id]);out.label=a.label;out.parent=mapping.get(a.parent,0);out.radicals=a.radicals;out.charge_angle=a.charge_angle;out.radical_angle=a.radical_angle
         for b in other.bonds:self.set_bond(mapping[b.a],mapping[b.b],b.order,b.style,b.stereo)
         self.validate();return mapping
     def validate(self):
@@ -84,6 +86,7 @@ class Structure:
             a.element=element(a.element)
             if isinstance(a.x,bool) or isinstance(a.y,bool) or not np.isfinite([a.x,a.y]).all() or max(abs(a.x),abs(a.y))>1e6:raise ValueError('Некорректные координаты 2D.')
             if not -8<=integer(a.charge)<=8 or not 0<=integer(a.hydrogens)<=8:raise ValueError('Заряд атома: −8…8; явные H: 0…8.')
+            if any(angle is not None and (not isinstance(angle,(int,float)) or not math.isfinite(angle)) for angle in (a.charge_angle,a.radical_angle)):raise ValueError("Некорректное положение знака.")
             if not 0<=integer(a.radicals)<=2:raise ValueError('Число неспаренных электронов на атоме: 0…2.')
             if not isinstance(a.label,str) or len(a.label)>32 or a.parent and (a.parent not in ids or a.parent==a.id or not self.atom(a.parent).label or self.atom(a.parent).parent):raise ValueError('Повреждено сокращение группы.')
         pairs=set()
@@ -93,7 +96,7 @@ class Structure:
             pairs.add(pair)
         if integer(self.next_id)<=max(ids,default=0) or not isinstance(self.name,str) or len(self.name)>512:raise ValueError('Некорректное состояние структуры.')
         return self
-    def data(self):return dict(format='FGLab-structure2d',schema_version=1,units='diagram',name=self.name,atoms=[asdict(a) for a in self.atoms],bonds=[asdict(b) for b in self.bonds],next_id=self.next_id)
+    def data(self):return dict(format='FGLab-structure2d',schema_version=1,units='diagram',name=self.name,atoms=[{k:v for k,v in asdict(a).items() if v is not None or k not in ('charge_angle','radical_angle')} for a in self.atoms],bonds=[asdict(b) for b in self.bonds],next_id=self.next_id)
     @classmethod
     def from_data(cls,data):
         if not isinstance(data,dict) or data.get('format')!='FGLab-structure2d' or data.get('schema_version')!=1 or data.get('units')!='diagram':raise ValueError('Неизвестный формат 2D-структуры.')

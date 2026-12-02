@@ -8,8 +8,8 @@ from PySide6.QtWidgets import (
     QDoubleSpinBox,QSplitter,QFileDialog,QSizePolicy,QLayout,QFrame,QScrollArea,
 )
 from .workers import LatestWorker
-from .wizard_model import WizardModel,kind
-from .wizard_widgets import ChoiceCard,SegmentedChoice,StepButton
+from .wizard_model import WizardModel,kind,inherited_theory
+from .wizard_widgets import ChoiceCard,SegmentedChoice,StepButton,VerticalChoice
 from .wizard_forms import TheoryEditor,PropertyForm,scroll_page
 from . import wizard_studio as studio
 from fglab_core.molecule_workflow import PROPERTIES,THEORY_KEYS,WorkflowInputError
@@ -54,7 +54,7 @@ class MoleculeDialog(QDialog):
         row.addWidget(studio.button('Закрыть',action=self.reject))
         self.status=studio.text(wrap=True);self.status.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred);row.addWidget(self.status,1)
         self.back_button=studio.button('‹ Назад',action=self.back);row.addWidget(self.back_button)
-        self.run=studio.button('Далее ›','primary',self.next);row.addWidget(self.run)
+        self.run=studio.button('Далее ›','primary',self.next);self.run.setObjectName('wizardAdvance');row.addWidget(self.run)
         self.apply_studio_theme();self.setMinimumSize(670,430);self.render()
 
     def apply_studio_theme(self):
@@ -62,7 +62,7 @@ class MoleculeDialog(QDialog):
         if owner is not None and hasattr(owner.window(),'preferences'):owner=owner.window()
         while owner is not None and not hasattr(owner,'preferences'):owner=owner.parent()
         preferences=getattr(owner,'preferences',{})
-        signature=(preferences.get('gui_theme'),dict(preferences.get('gui_colors',{})))
+        signature=(preferences.get('gui_theme'),preferences.get('gui_light_panels'),dict(preferences.get('gui_colors',{})))
         if signature!=getattr(self,'_wizard_theme',None):
             self._wizard_theme=signature
             self._wizard_colors=studio.apply_studio(self,preferences)
@@ -103,14 +103,12 @@ class MoleculeDialog(QDialog):
         if (x,y)!=(frame.left(),frame.top()):self.move(x,y)
 
     def build_geometry(self):
-        page=QWidget();layout=QHBoxLayout(page);layout.setContentsMargins(18,16,18,18);layout.setSpacing(12)
-        left,controls=studio.panel(role='geometryRail');left.setMinimumWidth(233)
+        page=QWidget();layout=QHBoxLayout(page);layout.setContentsMargins(0,0,12,0);layout.setSpacing(12)
+        left,controls=studio.panel(role='rail',margins=(11,14,11,10));left.setMinimumWidth(223)
         left_scroll=QScrollArea();left_scroll.setProperty('wizScroll',True);left_scroll.setWidgetResizable(True)
         left_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        left_scroll.setMinimumWidth(242)
-        left_host=QWidget();left_host.setProperty('wizPage',True)
-        host_layout=studio.column(left_host,spacing=0);host_layout.addWidget(left);host_layout.addStretch()
-        left_scroll.setWidget(left_host);layout.addWidget(left_scroll,85)
+        left_scroll.setFixedWidth(238);left_scroll.setObjectName('wizardGeometryRail')
+        left_scroll.setWidget(left);layout.addWidget(left_scroll);controls.addStretch(0)
         studio.heading(controls,'Геометрия')
         self.geometry_cards={}
         for value,title,hint in [
@@ -120,13 +118,13 @@ class MoleculeDialog(QDialog):
             card=ChoiceCard(title,subtitle=hint);card.setToolTip(title)
             card.clicked.connect(lambda checked=False,v=value:self.geometry_mode_changed(v));controls.addWidget(card);self.geometry_cards[value]=card
         controls.addSpacing(5);studio.divider(controls);controls.addSpacing(5)
-        advice=studio.button('Посоветовать уровень теории',action=lambda:self.recommend())
-        # Let the recommendation action wrap below the label on compact screens.
-        actions=studio.CompactRow(390)
-        actions.row.addWidget(studio.text('Настройки расчёта','heading',wrap=True),1);actions.row.addWidget(advice)
-        controls.addWidget(actions)
-        self.geometry_switch=SegmentedChoice([(False,'По умолчанию'),(True,'Свои настройки')],left)
+        studio.heading(controls,'Настройки расчёта')
+        self.geometry_switch=VerticalChoice([(False,'По умолчанию'),(True,'Свои настройки')],left)
         self.geometry_switch.changed.connect(self.geometry_custom_changed);controls.addWidget(self.geometry_switch)
+        self.geometry_advice=studio.button('Посоветовать\nуровень теории',action=lambda:self.recommend())
+        self.geometry_advice.setMinimumHeight(44)
+        controls.addWidget(self.geometry_advice)
+        controls.addStretch(1)
         self.geometry_box,box=studio.panel()
         studio.heading(box,'Уровень теории')
         self.geometry_editor=TheoryEditor(self.model.geometry,shared=self.model.geometry,studio_layout=True)
@@ -214,8 +212,9 @@ class MoleculeDialog(QDialog):
         box,area=studio.panel();box.setMinimumWidth(220)
         studio.heading(area,'Запрашиваемые ресурсы')
         self.resources_default=QCheckBox('Настройки по умолчанию');self.resources_default.setObjectName('defaultResources');self.resources_default.setChecked(True);area.addWidget(self.resources_default)
-        self.cores=QSpinBox();self.cores.setRange(1,1048576)
-        self.memory=QDoubleSpinBox();self.memory.setRange(1,1048576);self.memory.setDecimals(1)
+        from .numeric_controls import plain_number
+        self.cores=plain_number(QSpinBox());self.cores.setRange(1,1048576)
+        self.memory=plain_number(QDoubleSpinBox());self.memory.setRange(1,1048576);self.memory.setDecimals(1)
         resources=studio.FieldGrid(box,count=1,layout=area)
         resources.add_field('Ядра CPU',self.cores)
         resources.add_field('Память на ядро (%MaxCore), МБ',self.memory,caption='Память на ядро, МБ')
@@ -266,21 +265,22 @@ class MoleculeDialog(QDialog):
         self.sync_geometry();self.invalidate()
     def geometry_custom_changed(self,value):
         if self._sync:return
-        if self.model.custom_geometry and not value:self.model.geometry_draft={key:self.model.geometry[key] for key in THEORY_KEYS}
+        if self.model.custom_geometry and not value:self.model.geometry_draft={key:self.model.geometry[key] for key in (*THEORY_KEYS,'orca_defaults')}
         elif value and self.model.geometry_draft:self.model.geometry.update(self.model.geometry_draft)
         self.model.custom_geometry=bool(value)
         if not value and self.snapshot:self.model.apply_advice(profile=self.profile)
         self.sync_geometry();self.invalidate()
     def geometry_edited(self,key):
         if self._sync:return
-        if key=='charge':
-            try:self.model.update_spin()
-            except (ValueError,TypeError):pass
+        if key in ('charge','multiplicity'):
+            if key=='charge':
+                try:self.model.update_spin()
+                except (ValueError,TypeError):pass
             from fglab_core.theory_features import basic
             try:
                 self.profile=basic([a['element'] for a in self.snapshot['atoms']],int(self.model.geometry['charge']),int(self.model.geometry['multiplicity']));self.profile['graph_status']='pending';self.request_profile()
             except (ValueError,TypeError):pass
-        self.sync_geometry();self.invalidate()
+        self.sync_geometry();self.sync_lists();self.invalidate()
     def sync_geometry(self):
         self._sync=True
         try:
@@ -296,6 +296,7 @@ class MoleculeDialog(QDialog):
         self.add_properties([item.data(Qt.ItemDataRole.UserRole) for item in self.available.selectedItems()])
     def add_properties(self,keys):
         for key in keys:
+            if key=='epr' and not self.model.epr_available():continue
             instance=self.model.add(key)
             if self.snapshot:self.model.apply_advice(instance,self.profile)
         self.property_index=0;self.sync_lists();self.invalidate()
@@ -307,6 +308,9 @@ class MoleculeDialog(QDialog):
         for key in removed:self._form_tabs.pop(key,None)
         self.property_index=0;self.sync_lists();self.invalidate()
     def sync_lists(self):
+        for i in range(self.available.count()):
+            item=self.available.item(i)
+            if item.data(Qt.ItemDataRole.UserRole)=='epr':item.setHidden(not self.model.epr_available());break
         if tuple(self.model.requested)!=getattr(self,'_shown_requests',None):
             self._shown_requests=tuple(self.model.requested)
             self.chosen.clear()
@@ -339,7 +343,7 @@ class MoleculeDialog(QDialog):
         data=self.model.properties[key]
         if not self.model.optimize:self.model.custom[key]=True;self.model.targets[key]='initial'
         if not self.model.custom[key]:
-            geometry=self.model.geometry_settings(self.profile);data.update({k:geometry[k] for k in THEORY_KEYS})
+            geometry=self.model.geometry_settings(self.profile);inherited_theory(data,geometry)
         for name in ('charge','multiplicity'):data[name]=self.model.geometry[name]
         self.property_heading.setText(self.model.title(key))
         self.target_switch.set_value(self.model.targets[key],animate=False)
@@ -382,6 +386,12 @@ class MoleculeDialog(QDialog):
                 if self.form.grids[advanced].controls:book.insertTab(1,advanced_scroll,'Дополнительно')
                 else:advanced_scroll.deleteLater()
                 self.form.changed.connect(self.invalidate)
+                from .combo_style import bind
+                from fglab_core.gui_themes import palette
+                from .molecule_result_studio import preferences
+                colors=palette(preferences(self.host or self));app=QApplication.instance()
+                for combo in [*self.form.fields.values(),getattr(self.form,'cif',None),getattr(self.form,'central',None)]:
+                    if isinstance(combo,QComboBox):bind(combo,app,colors)
                 form=self.form
                 self.form.rebuildRequested.connect(lambda:QTimer.singleShot(0,self,lambda:self.rebuild_property() if self.form is form else None))
             if theory is None:
@@ -416,16 +426,17 @@ class MoleculeDialog(QDialog):
         if key and (value!='optimized' or self.model.optimize):
             self.model.targets[key]=value
             self.target_switch.set_value(value)
+            if self.form:self.form.refresh()
             self.invalidate()
     def property_theory_changed(self,own):
         key=self.current_instance()
         if not key:return
         data=self.model.properties[key];previous=self.model.custom[key]
-        if previous and not own:self.model.theory_drafts[key]={k:data[k] for k in THEORY_KEYS}
+        if previous and not own:self.model.theory_drafts[key]={k:data[k] for k in (*THEORY_KEYS,'orca_defaults')}
         if not previous and own:data.update(self.model.theory_drafts.get(key,{}))
         self.model.custom[key]=bool(own) or not self.model.optimize
         if not self.model.custom[key]:
-            geometry=self.model.geometry_settings(self.profile);data.update({k:geometry[k] for k in THEORY_KEYS})
+            geometry=self.model.geometry_settings(self.profile);inherited_theory(data,geometry)
         self.sync_property_theory();self.invalidate()
     def sync_property_theory(self):
         key=self.current_instance()
@@ -536,24 +547,32 @@ class MoleculeDialog(QDialog):
         else:self.accept()
     def preview_inputs(self):
         if not self.plan or not self.plan['previews']:return
-        entries=tuple(self.plan['previews'])
-        dialog=QDialog(self);dialog.setObjectName('moleculeWizard');dialog.setWindowTitle('Входные файлы ORCA');dialog.resize(930,620)
-        dialog._wizard_colors=studio.apply_studio(dialog,getattr(self.host,'preferences',{}))
-        layout=studio.column(dialog,(14,14,14,12));close=studio.button('×','close',dialog.accept);close.setFixedSize(30,30);close.setAccessibleName('Закрыть')
-        studio.heading(layout,'Входные файлы ORCA',close)
-        pane=QSplitter();choice=QListWidget();choice.setObjectName('wizNav');choice.setWordWrap(True)
-        code=QPlainTextEdit();code.setReadOnly(True);code.setProperty('wizCode',True);code.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        window=self.input_window(tuple(self.plan['previews']))
+        window.exec();window.deleteLater()
+
+    def input_window(self,entries):
+        dialog=QDialog(self);dialog.setObjectName('moleculeWizard');dialog.setWindowTitle('Входные файлы ORCA')
+        area=(self.screen() or QApplication.primaryScreen()).availableGeometry()
+        dialog.resize(min(910,area.width()-32),min(600,area.height()-48))
+        layout=studio.column(dialog,(12,12,12,10),8)
+        studio.heading(layout,'Входные файлы ORCA')
+        pane=QSplitter();rail,left=studio.panel(role='rail',margins=(10,10,10,10))
+        studio.heading(left,'Этапы расчёта',role='muted')
+        choice=QListWidget();choice.setObjectName('orcaStageList');choice.setWordWrap(True);choice.setSpacing(3)
+        choice.setMinimumWidth(140);left.addWidget(choice,1)
+        code=QPlainTextEdit();code.setObjectName('orcaInputText');code.setReadOnly(True);code.setProperty('wizCode',True)
+        code.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
         code.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
-        pane.addWidget(choice);pane.addWidget(code);pane.setSizes([235,660]);layout.addWidget(pane,1)
-        for title,native in entries:choice.addItem(title)
-        choice.currentRowChanged.connect(lambda i:code.setPlainText(entries[i][1]) if i>=0 else None);choice.setCurrentRow(0)
-        def save():
-            from pathlib import Path
-            directory=QFileDialog.getExistingDirectory(dialog,'Сохранить шаблоны')
-            if directory:
-                for i,(title,native) in enumerate(entries):Path(directory,f'stage_{i+1:02d}.inp').write_text(native,encoding='utf8')
-        row=QHBoxLayout();row.addStretch(1);row.addWidget(studio.button('Сохранить шаблоны…',action=save));row.addWidget(studio.button('Готово','primary',dialog.accept));layout.addLayout(row)
-        dialog.exec();dialog.deleteLater()
+        pane.addWidget(rail);pane.addWidget(code);pane.setStretchFactor(1,1);pane.setSizes([225,650]);layout.addWidget(pane,1)
+        for title,native in entries:
+            item=QListWidgetItem(title);item.setSizeHint(QSize(0,42));item.setToolTip(title);choice.addItem(item)
+        choice.currentRowChanged.connect(lambda i:code.setPlainText(entries[i][1]) if i>=0 else code.clear())
+        choice.setCurrentRow(0)
+        row=QHBoxLayout();row.addStretch();row.addWidget(studio.button('Готово','primary',dialog.accept));layout.addLayout(row)
+        from .molecule_result_studio import preferences
+        dialog._wizard_colors=studio.apply_studio(dialog,preferences(self.host or self))
+        return dialog
+
     def recommend(self,instance=None):
         from .wizard_advisor import RecommendationDialog
         dialog=RecommendationDialog(self,instance);dialog.exec()

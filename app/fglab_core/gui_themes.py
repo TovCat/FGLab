@@ -122,4 +122,10 @@ def _cached_palette(theme,light,overrides):
                      ('studioPrimaryInk','studioPrimary'),('navActiveInk','selected'),
                      ('studioInk','studioControl'),('workInk','workPaper')):
         base[ink]=readable(base.get(ink,base['ink']),base[fill])
+    # Keep both the application rail and native caption dark even for a
+    # white workspace; derive their hue from the selected theme.
+    for role,ink in [('header','wordmark'),('caption','captionInk')]:
+        if contrast('#ffffff',base[role])<4.5:base[role]=mix('#151a22',base[role],.24)
+        base[ink]=readable(base[ink],base[role])
+    base['wordmarkAccent']=readable(base['wordmarkAccent'],base['header'])
     return base

@@ -14,7 +14,9 @@ def lines(s,options):
     if s.esd_method!='AH' and not options.get('prepared'):out.append(' HESSFLAG '+s.esd_method)
     out.append(' STATES '+','.join(map(str,options['states'])))
     mapping={'esd_doht':'DOHT','esd_usej':'USEJ','esd_samefreq':'SAMEFREQ','esd_temp_k':'TEMP','esd_scaling':'SCALING','esd_tcut_cm1':'TCUTFREQ','esd_ifreq':'IFREQFLAG','esd_coordsys':'COORDSYS','esd_fastder':'FASTDER','esd_centraldiff':'CENTRALDIFF','esd_stda':'STDA','esd_delq':'DELQ','esd_approxaden':'APPROXADEN','esd_geomstep':'GEOMSTEP','esd_stepscaling':'STEPSCALING','esd_uffreqerr':'UPDATEFREQERR','esd_uf_dele':'UF_DELE','esd_writehess':'WRITEHESS','esd_convder':'CONVDER','esd_useb':'USEB','esd_printlevel':'PRINTLEVEL','esd_printvib':'PRINTVIB','esd_tdip_scaling':'TDIPSCALING','esd_lines':'LINES','esd_resolution_cm1':'SPECRES'}
+    from .orca_defaults import omitted
     for key,native in mapping.items():
+        if omitted(s,key):continue
         if key in ('esd_uffreqerr','esd_uf_dele') and (s.esd_method not in ('UFBS','UFAS') or options.get('prepared')):continue
         value=getattr(s,key);value=str(value).lower() if isinstance(value,bool) else str(value);out.append(f' {native} {value}')
     out.extend([' UNIT WN',f' SPECRANGE {s.esd_min_cm1:.12g},{s.esd_max_cm1:.12g}',f' LINEW {s.esd_lorentz_fwhm_cm1/2:.12g}',f' INLINEW {s.esd_gauss_fwhm_cm1/(2*math.sqrt(2*math.log(2))):.12g}'])

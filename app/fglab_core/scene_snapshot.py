@@ -31,7 +31,14 @@ def capture(scene,owner=None,size=None):
     layer=getattr(owner,'surface_scalar',None);d['scalar']=None
     if layer and d['mesh'] is not None:
         t=np.asarray(layer['triangles']);current=d['mesh'][0];origin=np.asarray(getattr(owner,'origin',[0,0,0]))
-        if t.shape==current.shape and np.allclose(t-origin,current):d['scalar']={'values':np.array(layer['values'],copy=True),'style':deepcopy(layer['style']),'units':layer.get('units','')}
+        if t.shape==current.shape and np.allclose(t-origin,current):
+            from uuid import uuid4
+            if 'probe_key' not in layer:layer['probe_key']=uuid4().hex
+            d['scalar']={'values':np.array(layer['values'],copy=True),'style':deepcopy(layer['style']),
+                         'units':layer.get('units',''),'probe_key':(layer['probe_key'],tuple(origin))}
+    probe=getattr(owner,'surface_probe',None)
+    if probe is not None and d['mesh'] is not None:
+        d['probe']=deepcopy(probe)
     provider=getattr(owner,'complete_export_scene',None)
     if provider:provider(d)
     return d

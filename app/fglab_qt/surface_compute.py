@@ -65,9 +65,12 @@ def potential_scene(cache,settings,repeats,data,stored,relief,alpha,cancel):
     _,crystal=cache.crystal(settings,cancel);molecule,bonds,slab=slab_geometry(crystal,settings,*repeats);check(cancel);live=identity(settings.to_dict(),crystal=crystal)
     scene=MolecularScene();scene.camera=Camera();scene.set_guest(molecule.elements,molecule.xyz,bonds,[]);scene.selection_labels=False
     matches=data is not None and stored is not None and compatible_geometry(live,stored)
+    probe=None
     if matches:
-        frame=np.asarray(data.summary.get('surface_frame_columns',slab.frame));height=float(data.summary.get('probe_z_a',slab.probe_z*BOHR));tri,colors,normals,_=plane_mesh(data,frame,height,*repeats,relief,alpha);scene.set_colored_surface(tri,colors,normals)
-    check(cancel);return prepare(capture(scene),detached=True),crystal,slab,live,matches
+        frame=np.asarray(data.summary.get('surface_frame_columns',slab.frame));height=float(data.summary.get('probe_z_a',slab.probe_z*BOHR));tri,colors,normals,samples=plane_mesh(data,frame,height,*repeats,relief,alpha,vertex_samples=True);scene.set_colored_surface(tri,colors,normals)
+        probe={'values':samples,'units':'В'}
+    check(cancel);document=capture(scene);document['probe']=probe
+    return prepare(document,detached=True),crystal,slab,live,matches
 
 def read_potential(store,folder,cancel,view=None):
     from fglab_core.maps import PotentialMap

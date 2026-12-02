@@ -11,7 +11,9 @@ def config_path():
     base=Path(os.environ.get('APPDATA',Path.home()/'AppData/Roaming')) if os.name=='nt' else Path(os.environ.get('XDG_CONFIG_HOME',Path.home()/'.config'))
     return base/'FGLab'/'preferences.json'
 def default_project_directory():return str(Path.home()/'Documents'/'FGLab'/'Projects')
-def defaults():return {'gui_theme':'graphite','gui_colors':{},'gui_light_panels':None,'gui_palettes':{},'gui_palette_name':'','gui_sidebar':True,'gui_reduced_motion':False,'update_check_on_startup':True,'orca_acceleration':'rijcosx','orca_grid':2,'solvation_model':'cpcm','renderer_mode':'gpu','aa_mode':'auto','aa_adaptive':True,'aa_frame_ms':40.,'update_check_hours':24.,'projects_directory':default_project_directory(),'png_scale':2.,'charge_colors':dict(surface_colors.DEFAULT_COLORS),'isosurface_colors':dict(surface_colors.DEFAULT_COLORS),'atom_detail':24,'schema_version':1,'cores':min(4,os.cpu_count() or 1),'memory_gb':total_gb(min(4,os.cpu_count() or 1),512),'memory_per_core_mb':512,'atom_colors':dict(DEFAULT_COLORS)}
+DEFAULT_QUICK_ELEMENTS=('C','N','O','S','P','F','Cl','Br')
+MAX_QUICK_ELEMENTS=15
+def defaults():return {'gui_theme':'graphite','gui_colors':{},'quick_elements':list(DEFAULT_QUICK_ELEMENTS),'solvent_recent':[],'gui_light_panels':None,'gui_palettes':{},'gui_palette_name':'','gui_sidebar':True,'gui_reduced_motion':False,'update_check_on_startup':True,'orca_acceleration':'rijcosx','orca_grid':2,'solvation_model':'cpcm','renderer_mode':'gpu','aa_mode':'auto','aa_adaptive':True,'aa_frame_ms':40.,'update_check_hours':24.,'projects_directory':default_project_directory(),'png_scale':2.,'charge_colors':dict(surface_colors.DEFAULT_COLORS),'isosurface_colors':dict(surface_colors.DEFAULT_COLORS),'atom_detail':24,'schema_version':1,'cores':min(4,os.cpu_count() or 1),'memory_gb':total_gb(min(4,os.cpu_count() or 1),512),'memory_per_core_mb':512,'atom_colors':dict(DEFAULT_COLORS)}
 def validate(data):
     result=defaults();result.update({k:v for k,v in data.items() if k in result})
     from .gui_themes import validate as validate_gui
@@ -28,6 +30,19 @@ def validate(data):
 
     for key,label in [('gui_sidebar','Панель режимов'),('gui_reduced_motion','Уменьшить движение'),('update_check_on_startup','Проверка обновлений при запуске')]:
         if not isinstance(result[key],bool):raise InputError(label+': логическое значение.')
+    items=result['quick_elements']
+    if not isinstance(items,list) or any(not isinstance(x,str) or x not in SYMBOLS for x in items):raise InputError('Панель элементов: неизвестный атом.')
+    result['quick_elements']=list(dict.fromkeys(items))[:MAX_QUICK_ELEMENTS]
+    from .orca_solvents import resolve
+    solvent_recent=result['solvent_recent']
+    if not isinstance(solvent_recent,list):raise InputError('Некорректный список недавних растворителей.')
+    recent=[]
+    for name in solvent_recent[:12]:
+        try:
+            value=resolve(name)[0]
+            if value!='gas' and value not in recent:recent.append(value)
+        except ValueError:pass
+    result['solvent_recent']=recent
     from .orca_input import identity
     result['orca_grid']=integer_value(result['orca_grid'],'ORCA DEFGRID')
     identity(result)

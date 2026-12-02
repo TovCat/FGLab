@@ -60,7 +60,8 @@ def descriptions(data):
     lines=[f'Геометрия: {molecule.name} · {len(molecule.elements)} атомов',f'Состояние: заряд {common.charge:+d}, мультиплетность {common.multiplicity}']
     def level(s):
         from .orca_input import identity
-        m=identity(s);medium='gas' if s.solvent=='gas' else f'{s.solvent} ({s.solvation_model.upper()})';return f"{m['method']} / {m['basis']} · {medium} · {s.scf_convergence} SCF"
+        from .orca_defaults import omitted
+        m=identity(s);medium='gas' if s.solvent=='gas' else f'{s.solvent} ({s.solvation_model.upper()})';return f"{m['method']} / {m['basis']} · {medium} · "+('SCF: по умолчанию ORCA' if omitted(s,'scf_convergence') else s.scf_convergence+' SCF')
     lines.append('1. '+('Оптимизация: '+level(common)+f' · {common.opt_convergence} Opt' if data['optimize'] else ('SCF на начальной геометрии: '+level(common) if data.get('single_point') else 'Использовать начальную геометрию')))
     for i,(key,s) in enumerate(steps,2):
         ordinal=sum(k==key for k,_ in steps[:i-1]);title=PROPERTIES[key]+(f' №{ordinal}' if sum(k==key for k,_ in steps)>1 else '')
@@ -110,8 +111,7 @@ def input_previews(data):
         if kind=='pes' and s.pes_relaxed:
             from .pes import parse_atoms,coordinate
             atoms=parse_atoms(s.pes_atoms,len(molecule.elements),s.pes_coordinate);constraint=(atoms,coordinate(molecule.xyz,atoms,s.pes_coordinate))
-        deferred=kind=='charges' and s.charge_method=='chelpg' and common.cores>1
-        native_charges=s.charge_method if kind=='charges' and not deferred else None
+        native_charges=s.charge_method if kind=='charges' else None
         from .orca_epr import separate_hfc
         nmr_options=None
         if kind=='nmr' and s.nmr_shifts:
@@ -143,10 +143,6 @@ def input_previews(data):
             if s.nmr_j and eligible_pairs(molecule.elements,molecule.xyz,s,*j_selection(s,molecule.elements)):
                 js=replace(s,functional=s.nmr_j_functional,basis=s.nmr_j_basis) if s.nmr_j_own_theory else s
                 out.append((instance_title+' · J',render(molecule.elements,molecule.xyz,s.charge,s.multiplicity,js,resources,nmr={'mode':'coupling','pairs':j_selection(s,molecule.elements)[0],'nuclei':j_selection(s,molecule.elements)[1]})))
-        if deferred:
-            serial={**resources,'ranks_per_worker':1}
-            text=render(molecule.elements,molecule.xyz,s.charge,s.multiplicity,actual,serial,charges='chelpg',restart=True)
-            out.append((title+' · CHELPG','# CHELPG follow-up: copy converged GBW from previous stage to state.gbw; NoIter, serial.\n'+text))
     return out
 
 def run(data,log=print):

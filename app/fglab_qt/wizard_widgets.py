@@ -63,6 +63,28 @@ class ChoiceCard(QAbstractButton):
     def leaveEvent(self,e):self.update();super().leaveEvent(e)
 
 
+class VerticalChoice(QWidget):
+    changed=Signal(object)
+    def __init__(self,options,parent=None):
+        super().__init__(parent);self.options=dict(options);self.value=next(iter(self.options))
+        self.buttons=[];self.cards={}
+        layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0);layout.setSpacing(6)
+        for key,title in options:
+            card=ChoiceCard(title,self);card.setToolTip(title)
+            card.clicked.connect(lambda checked=False,v=key:self.choose(v));layout.addWidget(card)
+            self.cards[key]=card;self.buttons.append(card)
+        self.set_value(self.value)
+    def set_value(self,value,animate=True):
+        if value not in self.cards:return
+        self.value=value
+        for key,card in self.cards.items():card.setChecked(key==value)
+    def choose(self,value):
+        if value not in self.cards or not self.isEnabled():return
+        changed=value!=self.value
+        self.set_value(value)
+        if changed:self.changed.emit(value)
+
+
 class StepButton(QAbstractButton):
     def __init__(self,index,title,parent):
         super().__init__(parent);self.index=index;self.setText(title);self.setCheckable(True)
@@ -149,13 +171,15 @@ class SegmentedChoice(QWidget):
         if value!=self.value:self.set_value(value);self.changed.emit(value)
         else:self.set_value(value)
     def set_value(self,value,animate=True):
-        if value not in [x[0] for x in self.options]:return
+        keys=[x[0] for x in self.options]
+        if value not in keys:
+            self.animation.stop();self.value=None;self._ring=None;self.layout_buttons();return
         previous=self.value;self.value=value;index=[x[0] for x in self.options].index(value)
         if value==previous and abs(self.position-index)<1e-6:
             self._ring=self.boxes(self.position)[index];self.layout_buttons();return
         self.animation.stop();target=float(index)
         self._start_position=self.position;self._target_position=target
-        self._ring_from=self._ring or self.boxes(self.position)[[x[0] for x in self.options].index(previous)]
+        self._ring_from=self._ring or self.boxes(self.position)[keys.index(previous) if previous in keys else index]
         self._ring_to=self.boxes(target)[index]
         from .interaction import reduced_motion
         if animate and self.isVisible() and not reduced_motion(self):
@@ -168,9 +192,12 @@ class SegmentedChoice(QWidget):
         t=float(value);self.position=self._start_position+(self._target_position-self._start_position)*t
         self._ring=tuple(a+(b-a)*t for a,b in zip(self._ring_from,self._ring_to));self.layout_buttons()
     def resizeEvent(self,e):
-        self.animation.stop();self.position=float([x[0] for x in self.options].index(self.value));self._ring=None
+        self.animation.stop();self.position=float(next((i for i,(v,_) in enumerate(self.options) if v==self.value),0));self._ring=None
         self.layout_buttons();super().resizeEvent(e)
     def boxes(self,position):
+        if len(self.options)>2:
+            count=len(self.options);gap=3.;width=max(1.,(self.width()-6-gap*(count-1))/count)
+            return [(3+i*(width+gap),4,3+i*(width+gap)+width,self.height()-4) for i in range(count)]
         if getattr(self.window(),'_wizard_colors',None) is not None:
             available=max(8,self.width()-9)
             left=available/2 if self.equal else available*(1.32-.32*position)/2.32
@@ -184,11 +211,11 @@ class SegmentedChoice(QWidget):
         for i,(button,box) in enumerate(zip(self.buttons,boxes)):
             x0,y0,x1,y1=box;button.setGeometry(round(x0),round(y0),round(x1)-round(x0),round(y1)-round(y0))
             button.setChecked(self.options[i][0]==self.value);button.setEnabled(self.options[i][0] not in self.disabled_values);button.setProperty('wizardSegment',True)
-        if self._ring is None:self._ring=boxes[[x[0] for x in self.options].index(self.value)]
+        if self._ring is None and self.value is not None:self._ring=boxes[[x[0] for x in self.options].index(self.value)]
         self.update()
     def eventFilter(self,watched,event):
         if event.type()==QEvent.Type.KeyPress and event.key() in (Qt.Key.Key_Left,Qt.Key.Key_Right):
-            current=[v for v,t in self.options].index(self.value);delta=-1 if event.key()==Qt.Key.Key_Left else 1
+            current=next((i for i,(v,_) in enumerate(self.options) if v==self.value),self.buttons.index(watched));delta=-1 if event.key()==Qt.Key.Key_Left else 1
             for step in range(1,len(self.options)+1):
                 value=self.options[(current+delta*step)%len(self.options)][0]
                 if value not in self.disabled_values:self.choose(value);break

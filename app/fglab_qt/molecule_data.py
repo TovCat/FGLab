@@ -225,3 +225,30 @@ class SourceCatalog:
                 name=row['name']+(f' - молекула {index+1}' if len(snapshots)>1 else '')
                 rows.append(dict(row,key=key,name=name,geometry_id=row['id'],molecule_index=index,snapshot=snapshot))
         return rows
+
+def analysis_result_row(record):
+    """Use the state actually calculated, not an excited root on its geometry alone."""
+    import re
+    from fglab_core.molecule_context import metadata
+    data=record.get('_metadata') or metadata(record['folder'])
+    settings=data.get('settings') or {}
+    identity=data.get('method_identity') or {}
+    charge=settings.get('charge',data.get('charge'))
+    multiplicity=settings.get('multiplicity',data.get('multiplicity'))
+    excited=data.get('excited_optimization') or {}
+    state=data.get('electronic_state') or excited.get('electronic_state')
+    if not state and data.get('calculation')=='excited_opt' and settings.get('excited_root'):
+        family={'singlet':'S','triplet':'T'}.get(settings.get('excited_spin'))
+        if family:state=family+str(settings['excited_root'])
+    state=str(state or '').strip()
+    if state.casefold() in ('','s0','ground','ground state','ground scf','основное состояние'):
+        state=''
+    # Spin of the reported spin-pure TD root can differ from its SCF reference.
+    if re.fullmatch(r'[ST][1-9]\d*',state):multiplicity=1 if state[0]=='S' else 3
+    try:charge=f'{int(charge):+d}' if int(charge) else '0'
+    except (ValueError,TypeError):charge='—'
+    state_text=f'q={charge} · 2S+1={multiplicity if multiplicity is not None else "—"}'
+    if state:state_text+=' · '+state
+    theory=(identity.get('method') or settings.get('functional') or '—')+' / '+(identity.get('basis') or settings.get('basis') or '—')
+    medium=settings.get('solvent') or identity.get('solvent') or '—'
+    return record['name'],theory,medium,state_text

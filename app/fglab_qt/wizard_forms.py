@@ -1,12 +1,14 @@
 """Qt widgets for original property declarations, without a Tk interpreter."""
 from .file_dialogs import get_open_file_name
 from PySide6.QtCore import QObject,Signal,QTimer,Qt
-from PySide6.QtWidgets import QSizePolicy,QWidget, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QGroupBox, QScrollArea, QLayout, QLineEdit, QComboBox, QCheckBox, QPushButton, QLabel, QTabWidget, QFileDialog
+from PySide6.QtWidgets import QSizePolicy,QWidget, QVBoxLayout, QHBoxLayout, QFormLayout, QGridLayout, QGroupBox, QScrollArea, QLayout, QLineEdit, QComboBox, QCheckBox, QPushButton, QLabel, QTabWidget, QFileDialog,QPlainTextEdit
 from fglab_qt.message_boxes import MessageBox as QMessageBox
 from fglab_core.molecule_settings import MoleculeSettings,SOLVENTS
 from fglab_core.molecule_catalog import METHODS,BASES,normalized
 from .original_property_builders import OriginalPropertyBuilders
-from .wizard_widgets import SuggestionEntry
+from .wizard_widgets import SuggestionEntry,SegmentedChoice
+from fglab_core.orca_defaults import KEYWORDS,visible,mark
+from .wizard_solvents import SolventCombo,SolventPicker,OTHER
 from . import wizard_studio as studio
 
 
@@ -16,7 +18,7 @@ def scroll_page(parent=None, *, compact=False):
     if compact:
         scroll.setProperty('wizScroll',True)
         host.setProperty('wizPage',True)
-        layout.setContentsMargins(1,12,7,3);layout.setSpacing(11)
+        layout.setContentsMargins(1,8,7,3);layout.setSpacing(6)
         layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     scroll.setWidget(host);return scroll,host
@@ -89,7 +91,7 @@ class PropertyForm(QObject,OriginalPropertyBuilders):
         super().__init__(owner);self.owner=owner;self.instance=instance;self.key=instance.split('__')[0]
         self.vars=FormFields(data,self);self.data=data;self.basic=basic;self.advanced=advanced
         self.widgets=[];self.fields={};self.declarations=[];self.traces=[];self._refreshing=True
-        self.book=book;self.grids={};self.section_pages={};self.sections={}
+        self.book=book;self.grids={};self.compact_groups=self.key in ('vibronic','epr');self.section_pages={};self.sections={}
         if book is not None:
             if self.key not in ('vibronic','epr'):basic.layout().addWidget(studio.text('Основное','section'))
             self.grids[basic]=studio.FieldGrid(basic,layout=basic.layout())
@@ -115,16 +117,19 @@ class PropertyForm(QObject,OriginalPropertyBuilders):
             if parent is self.advanced and self.key not in ('vibronic','epr'):
                 names={
                     'excited_opt':{'Davidson / TDDFT':'TD-решатель','Орбитальное окно':'Окно / NTO / растворитель','NTO':'Окно / NTO / растворитель','Отклик растворителя':'Окно / NTO / растворитель'},
-                    'nmr':{'J-константы · ORCA SSALL':'J-константы','Магнитный CP-SCF · eprnmr':'Магнитный CP-SCF'},
+                    'uv':dict.fromkeys(('Орбитальное окно','NTO','Отклик растворителя'),'Дополнительные опции'),
+                    'ir':dict.fromkeys(('Численный гессиан','Анализ гессиана','Термохимия ORCA','Дополнительный отклик'),'Дополнительные опции'),
+                    'nmr':{**dict.fromkeys(('Референс TMS','J-константы · ORCA SSALL','GIAO / спектральная модель'),'Дополнительные опции'),'Магнитный CP-SCF · eprnmr':'Магнитный CP-SCF'},
                     'reorganization':{'Численный гессиан':'Huang–Rhys','Анализ гессиана':'Huang–Rhys','CP-SCF':'Huang–Rhys'},
                 }.get(self.key,{})
                 section=names.get(title,title)
                 if section not in self.section_pages:
                     self.section_pages[section]=self.new_section_page(section,'advanced')
                 parent=self.section_pages[section]
-            frame,layout=studio.panel(role='section',margins=(11,10,11,12))
+            frame,layout=studio.panel(role='section',margins=(9,6,9,7) if self.compact_groups else (11,10,11,12))
+            if self.compact_groups:layout.setSpacing(4)
             layout.addWidget(studio.text(title,'section'))
-            body=QWidget();layout.addWidget(body);self.grids[body]=studio.FieldGrid(body)
+            body=QWidget();body.section_frame=frame;layout.addWidget(body);self.grids[body]=studio.FieldGrid(body)
             self.add_control(parent,frame,wide=True)
             return body
         box=QGroupBox(title);layout=QVBoxLayout(box);layout.setContentsMargins(8,12,8,8);layout.setSpacing(3)
@@ -135,6 +140,7 @@ class PropertyForm(QObject,OriginalPropertyBuilders):
     def field(self,parent,title,key,options=None,when=None,tip=None,changed=None):
         if self.book is not None and self.key=='uv' and key=='soc_printlevel':parent=self.basic
         variable=self.vars[key]
+        value=visible(self.data,key,variable.get())
         if self.book is None:
             row=QWidget();layout=QHBoxLayout(row);layout.setContentsMargins(0,3,0,3);label=QLabel(title);layout.addWidget(label,1)
         if self.book is not None and key.endswith(('functional','basis')):
@@ -145,17 +151,20 @@ class PropertyForm(QObject,OriginalPropertyBuilders):
         elif options:
             if not isinstance(options,dict):options={str(v):str(v) for v in options}
             w=QComboBox()
-            for value,text in options.items():w.addItem(str(text),value)
-            w.setCurrentIndex(next((i for i in range(w.count()) if str(w.itemData(i))==str(variable.get())),0))
+            if key in KEYWORDS:w.addItem('По умолчанию','')
+            for choice,text in options.items():
+                if key not in KEYWORDS or choice!='default':w.addItem(str(text),choice)
+            w.setCurrentIndex(next((i for i in range(w.count()) if str(w.itemData(i))==str(value)),0))
             w.currentIndexChanged.connect(lambda i:self.edit(variable,w.itemData(i),changed))
         else:
-            w=QLineEdit(str(variable.get()));w.textEdited.connect(lambda value:self.edit(variable,value,changed))
+            w=QLineEdit(str(value));w.textEdited.connect(lambda value:self.edit(variable,value,changed))
+        if key in KEYWORDS and isinstance(w,QLineEdit):w.setPlaceholderText('По умолчанию')
         w.setMinimumWidth(0);w.setToolTip(tip or title);w.setObjectName('setting_'+key)
         if self.book is None:
             w.setMaximumWidth(315);layout.addWidget(w,1);parent.layout().addWidget(row)
         else:
             flexible=isinstance(w,SuggestionEntry)
-            wide=flexible or any(x in key for x in ('isotopes','enrichment','reference_file','embedding_cif'))
+            wide=flexible or key=='esd_method' or any(x in key for x in ('isotopes','enrichment','reference_file','embedding_cif'))
             label=self.grids[parent].add_field(title,w,caption=_CAPTIONS.get(key),tip=tip,
                                               toggle=isinstance(w,QCheckBox),wide=wide,flexible=flexible)
             if flexible:w.entry.setAccessibleName(title)
@@ -173,7 +182,10 @@ class PropertyForm(QObject,OriginalPropertyBuilders):
         return False
     def edit(self,variable,value,changed=None):
         if self._refreshing:return
-        variable.set(value)
+        key=variable.key
+        if key in KEYWORDS:mark(self.data,key,str(value).strip()=='')
+        if key not in KEYWORDS or str(value).strip()!='':variable.set(value)
+        if key in ('td_maxiter','td_maxdim') and self.key=='excited_opt' and value=='':self.vars['excited_solver_defaults'].set(False)
         if changed:changed()
         self.refresh();self.changed.emit()
     def refresh(self):
@@ -182,15 +194,16 @@ class PropertyForm(QObject,OriginalPropertyBuilders):
         try:
             if hasattr(self,'scale_caption'):
                 from fglab_core.frequency_scaling import selection
-                if self.vars['frequency_scale_auto'].get():
+                mode=self.vars['frequency_scale_mode'].get()
+                if mode=='auto' or not mode and self.vars['frequency_scale_auto'].get():
                     result=selection(self.data)
                     for key,section in [('frequency_scale','spectrum'),('thermochemistry_scale','thermochemistry')]:self.vars[key].set(f"{result[section]['value']:.6g}")
                     statuses={'tabulated':'табличный','estimated_transfer':'оценка по близкому уровню','estimated_ratio':'оценка по отношению F/ZPE','uncalibrated_identity':'нет калибровки, без поправки'}
                     f,z=result['spectrum'],result['thermochemistry'];self.scale_caption.setText(f"ИК {f['value']:.6g} · {statuses[f['match']]}; термохимия {z['value']:.6g} · {statuses[z['match']]}")
-                else:self.scale_caption.setText('Ручной выбор')
+                else:self.scale_caption.setText('Без масштабирования · коэффициент 1' if mode=='off' else 'Ручной выбор')
             for w,condition,label,var in self.widgets:
                 enabled=condition is None or bool(condition());w.setEnabled(enabled);label.setEnabled(enabled)
-                value=var.get()
+                value=visible(self.data,var.key,var.get())
                 blocked=w.blockSignals(True)
                 if isinstance(w,SuggestionEntry):
                     if not w.entry.hasFocus():w.set_value(value)
@@ -209,14 +222,42 @@ class PropertyForm(QObject,OriginalPropertyBuilders):
             if hasattr(self,'charge_groups'):
                 for name,group in self.charge_groups.items():
                     active=name==self.vars['charge_method'].get()
-                    if self.book is None:group.setVisible(active)
-                    else:
-                        i=self.book.indexOf(self.sections[name.upper()])
-                        if i>=0:self.book.setTabEnabled(i,active)
+                    getattr(group,'section_frame',group).setVisible(active)
+            if hasattr(self,'pes_preview'):self.refresh_pes()
+            if hasattr(self,'preset_segments'):
+                presets={'VG','AHAS','AH'}
+                method=self.data['esd_method'] if self.data['esd_method'] in presets else None
+                if method!=self.preset_segments.value:self.preset_segments.set_value(method)
             if hasattr(self,'hydrogen_groups_button'):
                 self.hydrogen_groups_button.setEnabled(self.vars['nmr_equivalence'].get()=='manual' and 'H' in self.vars['nmr_nuclei'].get() and self.owner.model.snapshot is not None)
             self.owner.refresh_property_optimizer(self.key)
         finally:self._refreshing=False
+    def scan_preview(self,parent):
+        self.pes_summary=studio.text(wrap=True);self.add_control(parent,self.pes_summary,wide=True)
+        from .wizard_pes_list import ScanPoints
+        self.pes_preview=ScanPoints();self.add_control(parent,self.pes_preview,wide=True)
+        self.pes_preview_key=None
+    def refresh_pes(self):
+        from fglab_core.pes import validate_scan,coordinate,KINDS
+        from fglab_core.models import InputError
+        from types import SimpleNamespace
+        keys=tuple(k for k in self.data if k.startswith('pes_'))
+        target=self.owner.model.targets.get(self.instance)
+        cache=(id(self.owner.model.snapshot),target,tuple(str(self.data[k]) for k in keys))
+        if cache==self.pes_preview_key:return
+        self.pes_preview_key=cache
+        try:
+            mol=self.owner.molecule; settings=SimpleNamespace(**{k:self.data[k] for k in keys})
+            atoms=validate_scan(mol,settings)
+            start=float(settings.pes_start_value) if settings.pes_custom_start else coordinate(mol.xyz,atoms,settings.pes_coordinate)
+            unit=KINDS[settings.pes_coordinate][2];last=start+settings.pes_steps*settings.pes_step
+            note='Оценка по исходной геометрии: ' if target=='optimized' and not settings.pes_custom_start else ''
+            self.pes_summary.setText(f'{note}{start:.6g} → {last:.6g} {unit} · {settings.pes_steps+1} точек, включая начальную')
+            self.pes_preview.configure(start,settings.pes_step,settings.pes_steps+1,unit)
+            self.pes_preview.show()
+        except (InputError,ValueError,TypeError,AttributeError) as error:
+            self.pes_summary.setText(str(error) if self.data.get('pes_atoms') else 'Выберите атомы, чтобы увидеть диапазон и все точки.')
+            self.pes_preview.hide()
     def action(self,parent,title,callback):
         button=studio.button(title) if self.book is not None else QPushButton(title)
         button.clicked.connect(lambda checked=False:callback())
@@ -313,6 +354,7 @@ class TheoryEditor(QWidget):
             elif options:w=self.combo(key,options)
             else:
                 w=QLineEdit(str(data[key]));w.setMaximumWidth(290);w.textEdited.connect(lambda value,k=key:self.edit(k,value))
+            if key in KEYWORDS and isinstance(w,QLineEdit):w.setPlaceholderText('По умолчанию')
             self.controls[key]=w;self.rows[key]=host;form.addWidget(w,1);self.advanced.layout().addWidget(host)
         self.advanced.layout().addStretch(1);self.refresh()
     def init_studio(self,book):
@@ -361,32 +403,52 @@ class TheoryEditor(QWidget):
                 elif options:w=self.combo(key,options)
                 else:
                     w=QLineEdit(str(default));w.textEdited.connect(lambda value,k=key:self.edit(k,value))
+                if key in KEYWORDS and isinstance(w,QLineEdit):w.setPlaceholderText('По умолчанию')
                 self.controls[key]=w
                 self.rows[key]=grid.add_field(caption,w,caption=_CAPTIONS.get(key),toggle=isinstance(w,QCheckBox))
 
     def combo(self,key,options):
+        if key=='solvent':
+            w=SolventCombo()
+            w.fill(self.data[key],self.data['solvation_model']);self.controls[key]=w
+            w.activated.connect(lambda i:self.select_solvent(w,w.itemData(i)))
+            return w
         w=QComboBox()
-        for value,text in options.items():w.addItem(text,value)
-        w.setCurrentIndex(next((i for i in range(w.count()) if str(w.itemData(i))==str(self.data[key])),0));self.controls[key]=w
+        if key in KEYWORDS:w.addItem('По умолчанию','')
+        for value,text in options.items():
+            if key not in KEYWORDS or value!='default':w.addItem(text,value)
+        w.setCurrentIndex(next((i for i in range(w.count()) if str(w.itemData(i))==str(visible(self.data,key,self.data[key]))),0));self.controls[key]=w
         w.currentIndexChanged.connect(lambda i:self.edit(key,w.itemData(i)));return w
+    def select_solvent(self,combo,value):
+        if value==OTHER:
+            dialog=SolventPicker(self,self.data['solvation_model'],self.data['solvent'])
+            value=dialog.value if dialog.exec() else None;dialog.deleteLater()
+            combo._filled=None
+        if value is not None:self.edit('solvent',value)
+        self.refresh()
     def edit_state(self,key,value):
         if self._sync:return
         if self.shared is not None:self.shared[key]=value
         self.data[key]=value;self.changed.emit(key)
     def edit(self,key,value):
         if self._sync:return
-        self.data[key]=value;self.refresh();self.changed.emit(key)
+        if key in KEYWORDS:mark(self.data,key,str(value).strip()=='')
+        if key not in KEYWORDS or str(value).strip()!='':self.data[key]=value
+        self.refresh();self.changed.emit(key)
     def refresh(self,*,force_values=False):
         self._sync=True
         try:
             composite=normalized(self.data['functional'])=='r2scan3c'
             for key,w in self.controls.items():
-                value=(self.shared or self.data)[key] if key in ('charge','multiplicity') else self.data[key]
+                value=(self.shared or self.data)[key] if key in ('charge','multiplicity') else visible(self.data,key,self.data[key])
                 blocked=w.blockSignals(True)
                 if isinstance(w,SuggestionEntry):
                     if force_values or not w.entry.hasFocus():w.set_value(value)
                     if key=='basis':w.set_owned(normalized(self.data['functional']) in ('r2scan3c','gfnff','nativegfn2xtb','nativespgfn2xtb'))
                 elif isinstance(w,QCheckBox):w.setChecked(bool(value))
+                elif isinstance(w,SolventCombo):
+                    if w.currentData()==OTHER:w._filled=None
+                    w.fill(self.data[key],self.data['solvation_model'])
                 elif isinstance(w,QComboBox):w.setCurrentIndex(next((i for i in range(w.count()) if str(w.itemData(i))==str(value)),0))
                 elif force_values or not w.hasFocus():w.setText(str(value))
                 w.blockSignals(blocked)

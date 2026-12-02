@@ -242,11 +242,8 @@ class DrawingWorkspace(QWidget):
         except (ValueError,OSError) as error:self.failure(error)
 
     def smiles_input(self):
-        from .auxiliary_dialog import present
-        dialog=QInputDialog(self);dialog.setWindowTitle('Импорт SMILES')
-        dialog.setInputMode(QInputDialog.InputMode.TextInput);dialog.setLabelText('SMILES одной молекулы:')
-        dialog.setTextValue('');dialog.setOkButtonText('Импортировать');dialog.setCancelButtonText('Отмена');present(dialog,(390,140))
-        return dialog
+        from .smiles_dialog import SmilesDialog
+        return SmilesDialog(self,geometry=False)
 
     def import_smiles(self,text=None):
         if text is None:

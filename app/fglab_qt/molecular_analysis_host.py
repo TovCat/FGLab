@@ -23,7 +23,7 @@ class FieldLifetime:
 
 class AnalysisPanel(ScientificPanel,MolecularFields):
     def __init__(self,host,app):
-        super().__init__(host,app);self.host=host;self.preferences=host.preferences;self._auxiliary=[];self.analysis_windows={};self.retired=[];self._inventory_serial=0;self._mesh_serial=0;self.pes=None;self.cube=None;self.info=QLabel(self);self.info.hide();self.inventory_worker=LatestWorker(self);self.geometry_source=field('',self);self.geometry_index=field('0',self);self.derivative_key=field('input',self);self.preview=MoleculePreview(self,app,external_view=host.owner.viewport);self.preview.hide();self.preview.deactivate();self.shared_preview=self.preview;self.field_window=None;self.point=field('0',self);self.pes_window=None;self.mode_window=None;self._bound=None;self.analysis_capabilities={};self.hide()
+        super().__init__(host,app);self.host=host;self.preferences=host.preferences;self._auxiliary=[];self.analysis_windows={};self.retired=[];self._inventory_serial=0;self._mesh_serial=0;self.pes=None;self.cube=None;self.info=QLabel(self);self.info.hide();self.inventory_worker=LatestWorker(self);self.geometry_source=field('',self);self.geometry_index=field('0',self);self.derivative_key=field('input',self);self.preview=MoleculePreview(self,app,external_view=host.owner.viewport);self.preview.hide();self.preview.deactivate();self.shared_preview=self.preview;self.field_window=None;self.point=field('0',self);self.pes_window=None;self._bound=None;self.analysis_capabilities={};self.hide()
     def field_controller(self,window):return FieldLifetime(self,window)
     @property
     def store(self):return self.app.store
@@ -123,13 +123,7 @@ class AnalysisPanel(ScientificPanel,MolecularFields):
         from geometry_editor.io import load_file
         mol=self.molecule(self.pes['geometry_a'][int(self.point.get())]);file=self.app.store.job()/(self.folder.name+'-PES-'+self.point.get()+'.xyz');write_xyz(file,mol.elements,mol.xyz,'FGLab: selected PES geometry');owned=self.app.store.import_input(file);link=file_link(self.app.store,owned,'Молекула');snapshot=load_file(owned)[0][0].data();owner=self.host.owner;owner.bind_project_geometry(snapshot,link);owner.open_calculation();model=owner.dialog.model;instance=model.add('pes');model.properties[instance].update(pes_atoms=' '.join(map(str,self.summary['pes']['atoms_1based'])),pes_coordinate=self.summary['pes']['coordinate']);owner.dialog.render()
     def open_vibrations(self):
-        if not self.folder:return
-        if self.mode_window is not None and isValid(self.mode_window):self.mode_window.resume();return self.mode_window
-        if not (self.folder/'normal_modes.npz').is_file():MessageBox.information(self,'Колебания','В этом результате нет векторов нормальных мод.');return
-        from .normal_mode_tool import NormalModeTool
-        self.mode_window=NormalModeTool(self,self.app,self.folder,preview=self.preview,molecule_studio=True);self._auxiliary.append(self.mode_window);self.mode_window.show();return self.mode_window
-    def stop_vibrations(self):
-        if self.mode_window is not None and isValid(self.mode_window):self.mode_window.close()
+        return self.host.owner.open_vibrations()
     def open_uv(self,key):
         from .molecular_uv import MolecularUV
         controller=self.build_analysis('uv','УФ-спектр',MolecularUV)
@@ -144,10 +138,10 @@ class AnalysisPanel(ScientificPanel,MolecularFields):
         self.prepare_calculation('vibronic');dialog=self.host.owner.dialog
         if dialog.model.requested:dialog.model.properties[dialog.model.requested[-1]].update(settings);dialog.render()
     def reset(self):
-        self.cancel_analysis();self.inventory_worker.cancel();self._inventory_serial+=1;self.app.client_compute.cancel('molecule-fields');self._field_request=None;self.scheduler.cancel_all();self.stop_vibrations()
+        self.cancel_analysis();self.inventory_worker.cancel();self._inventory_serial+=1;self.app.client_compute.cancel('molecule-fields');self._field_request=None;self.scheduler.cancel_all()
         for win in self._auxiliary:
             if isValid(win):win.dispose();self.retired.append(win)
-        self._auxiliary=[];self.analysis_windows={};self.field_window=None;self.pes_window=None;self.mode_window=None;self.preview.clear_surface();self.preview.set_selection([]);self.preview.deactivate();self.pes=None;self.summary=None;self.folder=None;self._bound=None
+        self._auxiliary=[];self.analysis_windows={};self.field_window=None;self.pes_window=None;self.preview.clear_surface();self.preview.set_selection([]);self.preview.deactivate();self.pes=None;self.summary=None;self.folder=None;self._bound=None
         for key in ('pes_figure','pes_canvas','pes_axes','pes_line','pes_active'):
             if hasattr(self,key):delattr(self,key)
         self.collect_retired()

@@ -211,9 +211,11 @@ def main(argv=None):
                     QTimer.singleShot(0,widget,first_paint)
                 return False
         def first_paint():
+            nonlocal splash
             complete('A08',source_detail='Qt chooser Paint',total_ms=(perf_counter_ns()-started)/1e6)
             print('FGLAB_GUI_READY',flush=True)
-            if splash is not None:splash.accept()
+            if splash is not None:
+                splash.hide();splash.accept();splash.deleteLater();splash=None
             if profile is not None:profile.chooser(choice)
         choice._startup_paint=FirstPaint(choice)
         choice.installEventFilter(choice._startup_paint)

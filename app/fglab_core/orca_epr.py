@@ -34,8 +34,11 @@ def lines(s,elements,options):
     if isinstance(s,dict):
         from types import SimpleNamespace
         s=SimpleNamespace(**s)
+    from .orca_defaults import omitted
     yes=lambda b:str(bool(b)).lower()
-    out=['%eprnmr',' GTensor '+yes(options.get('g',False)),f' Ori {s.epr_origin}',f' PrintLevel {s.epr_printlevel}',' gtensor_1el2el '+yes(s.epr_print_contributions),' do_giao_soc2el '+yes(s.epr_soc2el)]
+    out=['%eprnmr',' GTensor '+yes(options.get('g',False)),' gtensor_1el2el '+yes(s.epr_print_contributions),' do_giao_soc2el '+yes(s.epr_soc2el)]
+    if not omitted(s,'epr_origin'):out.append(f' Ori {s.epr_origin}')
+    if not omitted(s,'epr_printlevel'):out.append(f' PrintLevel {s.epr_printlevel}')
     if options.get('hfc'):
         groups={}
         for r in nuclei(s,elements):groups.setdefault((r['element'],r['isotope']),[]).append(r['atom_index']+1)
@@ -43,7 +46,8 @@ def lines(s,elements,options):
         for (element,mass),ids in groups.items():out.append(' Nuclei = '+','.join(map(str,ids))+' { '+', '.join(flags+[f'ist={mass}'])+' }')
     if options.get('zfs'):out.extend([f' DTensor {s.epr_dtensor}',f' DSS {s.epr_dss}',f' DSOC {s.epr_dsoc}'])
     if s.cp_custom:
-        for key,native in [('cp_solver','Solver'),('cp_tolerance','Tol'),('cp_maxiter','MaxIter'),('cp_maxdiis','MaxDIIS'),('cp_shift','LevelShift')]:out.append(f' {native} {getattr(s,key)}')
+        for key,native in [('cp_solver','Solver'),('cp_tolerance','Tol'),('cp_maxiter','MaxIter'),('cp_maxdiis','MaxDIIS'),('cp_shift','LevelShift')]:
+            if not omitted(s,key):out.append(f' {native} {getattr(s,key)}')
     return out+['end']
 
 def _matrix(lines,start):

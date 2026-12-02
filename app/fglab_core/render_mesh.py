@@ -50,12 +50,12 @@ def cylinder_mesh(lines,radii,colors,detail=24):
     return np.concatenate(triangles),np.concatenate(rgba),np.concatenate(normals)
 
 
-def arrow_mesh(endpoints,detail=24,color=(.655,.165,.847,1.)):
+def arrow_mesh(endpoints,detail=24,color=(.655,.165,.847,1.),*,shaft_radius=None):
     """Thin capped cylinder and closed cone, all dimensions in world units."""
     a,b=np.asarray(endpoints,float);direction=b-a;length=np.linalg.norm(direction)
     empty=(np.empty((0,3,3)),np.empty((0,3,4)),np.empty((0,3,3)))
     if not np.isfinite([a,b]).all() or length<1e-10:return empty
-    u=direction/length;head=min(.45,length*.25);radius=min(.045,length*.022);cone_radius=radius*2.8;base=b-u*head
+    u=direction/length;head=min(.45,length*.25);radius=min(.045,length*.022) if shaft_radius is None else float(shaft_radius);cone_radius=radius*2.8;base=b-u*head
     tri,rgba,normals=cylinder_mesh([[a,base]],[radius],[color],detail)
     v=np.cross(u,[0,0,1] if abs(u[2])<.9 else [0,1,0]);v/=np.linalg.norm(v);w=np.cross(u,v);angles=np.arange(detail)*2*np.pi/detail;radial=np.cos(angles)[:,None]*v+np.sin(angles)[:,None]*w;ring=base+cone_radius*radial;following=np.roll(ring,-1,axis=0);side=radial*head+u*cone_radius;side/=np.linalg.norm(side,axis=1)[:,None];sn=np.roll(side,-1,axis=0);tipnorm=side+sn;tipnorm/=np.linalg.norm(tipnorm,axis=1)[:,None]
     cone=np.r_[np.stack([ring,following,np.tile(b,(detail,1))],axis=1),np.stack([np.tile(base,(detail,1)),following,ring],axis=1)];cn=np.r_[np.stack([side,sn,tipnorm],axis=1),np.tile(-u,(detail,3,1))]

@@ -47,6 +47,7 @@ def skin(dialog):
       QLineEdit:focus,QComboBox:focus,QAbstractSpinBox:focus {{border-color:{c['accent']};}}
       QLineEdit:disabled,QComboBox:disabled,QAbstractSpinBox:disabled {{color:{c['dim']};background:{c['panel']};}}
       QAbstractSpinBox {{padding-right:21px;}}
+      QAbstractSpinBox[plainNumber="true"] {{padding:0 8px;}}
       QAbstractSpinBox::up-button {{subcontrol-origin:border;subcontrol-position:top right;width:18px;border:0;border-left:1px solid {c['rule']};border-top-right-radius:5px;background:{c['panel']};}}
       QAbstractSpinBox::down-button {{subcontrol-origin:border;subcontrol-position:bottom right;width:18px;border:0;border-left:1px solid {c['rule']};border-bottom-right-radius:5px;background:{c['panel']};}}
       QAbstractSpinBox::up-arrow {{image:url("{arrows['up']}");width:11px;height:11px;}}

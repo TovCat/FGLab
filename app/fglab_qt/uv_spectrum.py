@@ -17,10 +17,7 @@ def uv_data(states,values):
 
 class UVSpectrumPanel(SpectrumPanel):
     def __init__(self,parent=None):
-        self.manual_bounds=set()
-        super().__init__(parent,group_bounds=True)
-        for key,field in self.bounds.items():
-            field.textEdited.connect(lambda value,k=key:self.manual_bounds.add(k) if value.strip() else self.manual_bounds.discard(k))
+        super().__init__(parent,group_bounds=True,peak_markers=False)
         for label in self.findChildren(QLabel):
             if label.text()=='FWHM, см⁻¹':label.setText('FWHM, эВ')
         self.show_sticks.setText('Переходы');self.show_sticks.setToolTip('Показать силы осцилляторов на отдельной правой шкале.')
@@ -28,14 +25,11 @@ class UVSpectrumPanel(SpectrumPanel):
         self.normalized=QCheckBox('Нормировать');self.normalized.setToolTip('Разделить интенсивность на максимальное значение.')
         self.findChild(QScrollArea).widget().layout().itemAt(0).layout().insertWidget(4,self.normalized)
         self.normalized.toggled.connect(self.schedule)
-        self.plot.mpl_connect('draw_event',self.sync_visible_bounds)
         self.model=SnapshotTable(('№','Энергия · эВ','Сила осциллятора','Спин'),self.table);self.table.setModel(self.model);self.table.selectionModel().selectionChanged.connect(self.mode_selected)
         self.sticks.remove();self.stick_axis=self.axis.twinx();self.stick_axis.set_ylabel('f');self.sticks=self.stick_axis.vlines([],[],[],color='#c95f48',alpha=.6,linewidth=.8);self.stick_axis.set_visible(False)
         self._sync=True;self.fwhm.setText('.15');self.unit.setCurrentText('eV');self.invert_x.setChecked(False);self.invert_y.setChecked(False);self._sync=False
     def values(self):
-        return {**super().values(),**{k:'' for k in self.bounds if k not in self.manual_bounds},'normalized':self.normalized.isChecked() if hasattr(self,'normalized') else False}
-    def reset_bounds(self):
-        self.manual_bounds.clear();super().reset_bounds()
+        return {**super().values(),'normalized':self.normalized.isChecked() if hasattr(self,'normalized') else False}
     def bind(self,states,curve=None,identity=None):
         self.manual_bounds.clear()
         self.worker.switch_project();self.timer.stop();self._sync=True;self.source=copy.deepcopy(states) if states else None;self.identity=identity;self.current=None
@@ -58,13 +52,6 @@ class UVSpectrumPanel(SpectrumPanel):
         self.axis.set(title='УФ-спектр',ylabel='Нормированная интенсивность' if data['values']['normalized'] else 'ε, л моль⁻¹ см⁻¹')
         self.sync_visible_bounds()
         self.stick_axis.set_ylim(0,max(data.get('fmax',0)*1.1,1e-6));self.stick_axis.set_visible(data['values']['sticks']);self.plot.invalidate_frame();self.plot.draw_idle()
-    def sync_visible_bounds(self,event=None):
-        if not self.current or self._sync:return
-        for k,v in zip(('xmin','xmax','ymin','ymax'),[*sorted(self.axis.get_xlim()),*sorted(self.axis.get_ylim())]):
-            field=self.bounds[k]
-            if not field.hasFocus() or k not in self.manual_bounds:
-                text=format(v,'.10g')
-                if field.text()!=text:field.setText(text)
     def mode_selected(self,*args):
         if self._sync:return
         rows=self.table.selectionModel().selectedRows();index=rows[0].row() if len(rows)==1 else None

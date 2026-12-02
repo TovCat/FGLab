@@ -1,23 +1,26 @@
 """Private atom selection and draggable 1H equivalence groups from the Tk workflow."""
 import colorsys,json,re
-from .auxiliary_dialog import present
 from PySide6.QtCore import Qt,Signal,QMimeData,QPoint
 from PySide6.QtGui import QColor,QDrag,QPainter,QPen,QPixmap
 from PySide6.QtWidgets import (QDialog,QWidget,QVBoxLayout,QHBoxLayout,QLineEdit,QLabel,
     QPushButton,QScrollArea,QSplitter,QFrame,QApplication)
 from geometry_editor.model import Molecule
 from .molecular_viewport import MolecularViewport
+from .compact_dialog import skin
+from .molecule_result_studio import colors,preferences
 
 class AtomPicker(QDialog):
     def __init__(self,owner,instance,key,*,pes=False):
-        super().__init__(owner);self.owner=owner;self.instance=instance;self.key=key;self.pes=pes
+        super().__init__(owner);self.preferences=preferences(owner.host or owner);self.owner=owner;self.instance=instance;self.key=key;self.pes=pes
         self.data=owner.model.properties[instance];self.setWindowTitle('PES · выбор атомов' if pes else 'Выбор атомов · номера от 1');self.resize(720,570)
         layout=QVBoxLayout(self);row=QHBoxLayout();row.addWidget(QLabel('Атомы (1…N)'));self.input=QLineEdit(str(self.data[key]));row.addWidget(self.input,1);self.count=QLabel();row.addWidget(self.count);layout.addLayout(row)
         self.preview=MolecularViewport(preferences=getattr(owner.host,'preferences',{}));self.preview.mode='select';self.preview.internal_pick=True;self.preview.numbering=True
         self.preview.bind(Molecule.from_data(owner.model.state_snapshot()),fit=True);self.ids=self.preview.molecule.ids
+        if pes:
+            self.preview.toolbar.hide();self.preview.gesture_help.hide();self.preview.gesture_help.popup.hide()
         layout.addWidget(self.preview,1);self.preview.atomPicked.connect(self.pick);self.input.textEdited.connect(self.sync)
-        row=QHBoxLayout();clear=QPushButton('Очистить');clear.clicked.connect(lambda:self.input.setText(''));self.input.textChanged.connect(self.sync);row.addWidget(clear);row.addStretch()
-        apply=QPushButton('Готово' if pes else 'Применить');apply.clicked.connect(self.apply);row.addWidget(apply);layout.addLayout(row);present(self,(660,480),primary=apply);self.sync()
+        row=QHBoxLayout();clear=QPushButton('Снять выделение');clear.clicked.connect(lambda:self.input.setText(''));self.input.textChanged.connect(self.sync);row.addWidget(clear);row.addStretch()
+        apply=QPushButton('Готово' if pes else 'Применить');apply.setProperty('compactPrimary',True);apply.clicked.connect(self.apply);row.addWidget(apply);layout.addLayout(row);skin(self);self.sync()
     def selected(self):
         try:values=[int(v)-1 for v in re.split(r'[\s,;]+',self.input.text().strip()) if v]
         except ValueError:return []
@@ -31,7 +34,9 @@ class AtomPicker(QDialog):
         if self.pes:
             from fglab_core.pes import KINDS
             self.count.setText(f"{len(selected)} / {KINDS[self.data['pes_coordinate']][1]}")
-            self.data[self.key]=self.input.text();self.owner.invalidate()
+            self.data[self.key]=self.input.text()
+            if self.owner.form and self.owner.form.instance==self.instance:self.owner.form.refresh()
+            self.owner.invalidate()
         else:self.count.setText('Выбраны: '+', '.join(str(i+1) for i in selected))
     def pick(self,ident):
         index=self.ids.index(ident);selected=self.selected()
@@ -69,8 +74,8 @@ class HydrogenChip(QPushButton):
 
 class GroupRow(QFrame):
     def __init__(self,owner,index,color,atoms,*,new=False):
-        super().__init__();self.owner=owner;self.index=index;self.new=new;self.setAcceptDrops(True);self.setMinimumHeight(70)
-        self.setStyleSheet('QFrame {border:1px '+('dashed' if new else 'solid')+' #77949c;border-radius:5px;}')
+        super().__init__();self.setObjectName('nmrGroup');self.owner=owner;self.index=index;self.new=new;self.setAcceptDrops(True);self.setMinimumHeight(70)
+        self.setStyleSheet('QFrame#nmrGroup {border:1px '+('dashed' if new else 'solid')+' '+owner.theme['border']+';border-radius:7px;}')
         layout=QVBoxLayout(self);layout.setContentsMargins(6,6,6,6)
         if new:layout.addWidget(QLabel('+ Новая группа'))
         elif index is not None:
@@ -83,7 +88,7 @@ class GroupRow(QFrame):
     def mousePressEvent(self,event):
         self.owner.selected=None if self.owner.selected==self.index else self.index;self.owner.select_rows();super().mousePressEvent(event)
     def dragEnterEvent(self,e):
-        if e.mimeData().hasFormat('application/x-fglab-hydrogen'):self.setProperty('drop',True);self.setStyleSheet('QFrame {border:2px dashed #d86653;border-radius:5px;}');e.acceptProposedAction()
+        if e.mimeData().hasFormat('application/x-fglab-hydrogen'):self.setProperty('drop',True);self.setStyleSheet('QFrame#nmrGroup {border:1px dashed '+self.owner.theme['accent']+';border-radius:7px;}');e.acceptProposedAction()
     def dragLeaveEvent(self,e):self.owner.select_rows();super().dragLeaveEvent(e)
     def dropEvent(self,e):
         try:atom=int(bytes(e.mimeData().data('application/x-fglab-hydrogen')).decode())
@@ -92,7 +97,7 @@ class GroupRow(QFrame):
 
 class HydrogenGroups(QDialog):
     def __init__(self,owner,instance):
-        super().__init__(owner);self.owner=owner;self.data=owner.model.properties[instance];self.groups=[];self.colors=[];self.selected=None
+        super().__init__(owner);self.preferences=preferences(owner.host or owner);self.owner=owner;self.data=owner.model.properties[instance];self.groups=[];self.colors=[];self.selected=None;self.theme=colors(self.preferences)
         self.snapshot=owner.model.state_snapshot();self.hydrogens=[i for i,a in enumerate(self.snapshot['atoms']) if a['element']=='H'];self.serial=0
         from fglab_core.molecule_spectroscopy import equivalence
         elements=[a['element'] for a in self.snapshot['atoms']]
@@ -106,12 +111,12 @@ class HydrogenGroups(QDialog):
             if canonical(self.groups)!=canonical(expected):self.groups=expected
         except (ValueError,TypeError):self.groups=[]
         for _ in self.groups:self.colors.append(self.new_color())
-        self.setWindowTitle('Эквивалентные водороды · ¹H ЯМР');self.resize(1040,660);self.setMinimumSize(820,500)
-        root=QVBoxLayout(self);split=QSplitter();left=QWidget();column=QVBoxLayout(left);self.scroll=QScrollArea();self.scroll.setWidgetResizable(True);column.addWidget(self.scroll,1)
+        self.setWindowTitle('Эквивалентные водороды · ¹H ЯМР');self.resize(min(980,self.screen().availableGeometry().width()-24),min(620,self.screen().availableGeometry().height()-50));self.setMinimumSize(610,390)
+        root=QVBoxLayout(self);split=QSplitter();left=QWidget();column=QVBoxLayout(left);column.setContentsMargins(0,0,6,0);column.addWidget(QLabel('Группы эквивалентных ¹H'));self.scroll=QScrollArea();self.scroll.setWidgetResizable(True);column.addWidget(self.scroll,1)
         row=QHBoxLayout();add=QPushButton('Добавить группу');add.clicked.connect(self.add);row.addWidget(add);delete=QPushButton('Удалить');delete.clicked.connect(self.delete);row.addWidget(delete);column.addLayout(row)
         column.addWidget(QLabel('Водороды без группы'));self.pool_scroll=QScrollArea();self.pool_scroll.setWidgetResizable(True);self.pool_scroll.setMaximumHeight(150);column.addWidget(self.pool_scroll)
         split.addWidget(left);self.preview=MolecularViewport(preferences=getattr(owner.host,'preferences',{}));self.preview.mode='orbit';self.preview.numbering=False;self.preview.bind(Molecule.from_data(self.snapshot),fit=True);split.addWidget(self.preview);split.setSizes([360,660]);root.addWidget(split,1)
-        row=QHBoxLayout();row.addStretch();cancel=QPushButton('Отмена');cancel.clicked.connect(self.reject);row.addWidget(cancel);apply=QPushButton('Применить');apply.clicked.connect(self.apply);row.addWidget(apply);root.addLayout(row);self.redraw()
+        row=QHBoxLayout();row.addStretch();cancel=QPushButton('Отмена');cancel.clicked.connect(self.reject);row.addWidget(cancel);apply=QPushButton('Применить');apply.setProperty('compactPrimary',True);apply.clicked.connect(self.apply);row.addWidget(apply);root.addLayout(row);skin(self);self.redraw()
     def new_color(self):
         h=(self.serial*.61803398875+.05)%1;self.serial+=1
         return '#%02x%02x%02x'%tuple(int(v*255) for v in colorsys.hsv_to_rgb(h,.23,.98))
@@ -140,7 +145,7 @@ class HydrogenGroups(QDialog):
             for i in group:colors[i]=color
         self.preview.atom_colors=colors;self.preview.frame_key=None;self.preview.prepare()
     def select_rows(self):
-        for i,row in enumerate(self.rows):row.setStyleSheet('QFrame {border:'+('2px solid #176e79' if i==self.selected else '1px dashed #77949c' if row.new else '1px solid #dce6e9')+';border-radius:5px;}')
+        for i,row in enumerate(self.rows):row.setStyleSheet('QFrame#nmrGroup {border:1px '+('solid '+self.theme['accent'] if i==self.selected else ('dashed ' if row.new else 'solid ')+self.theme['border'])+';border-radius:7px;}')
     def highlight(self,atom):self.preview.selected=[] if atom is None else [self.preview.molecule.ids[atom]];self.preview.prepare()
     def apply(self):
         self.data['nmr_equivalent_atoms']='; '.join(' '.join(str(i+1) for i in sorted(g)) for g in self.groups if len(g)>=2)

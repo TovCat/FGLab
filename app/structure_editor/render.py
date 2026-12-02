@@ -102,8 +102,8 @@ def scene(s,width,height,scale,offset,details=None,selection=(),hover=(),pulse=.
         for token,dx,dy,size in label.runs:text(x+dx,y+font_size*.34+dy,token,size,color,'start')
     for atom in s.atoms if molecule else ():
         if atom.parent or not atom.radicals:continue
-        x,y=screen(s.pos(atom.id));w=labels[atom.id].bounds[2] if atom.id in labels else 5
-        for i in range(atom.radicals):content.append(f'<circle cx="{x+w+3+i*5:.3f}" cy="{y-font_size*.4:.3f}" r="2.1" fill="{INK}"/>')
+        x,y=screen(s.pos(atom.id))
+        for dx,dy in lettering.radical_points(atom,labels.get(atom.id),font_size):content.append(f'<circle cx="{x+dx:.3f}" cy="{y+dy:.3f}" r="2.1" fill="{INK}"/>')
     for ident in hover if feedback else ():
         if ident not in s.visible_ids:continue
         x,y=screen(s.pos(ident));content.append(f'<circle cx="{x:.3f}" cy="{y:.3f}" r="14" fill="#f1747b" fill-opacity="{pulse*.28:.3f}" stroke="#dc565e" stroke-opacity="{pulse:.3f}"/>')

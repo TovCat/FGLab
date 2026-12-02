@@ -159,11 +159,10 @@ class SketchGestures:
             return
         if tool=='erase':
             self.gesture={**common,'op':'erase'};self.erase_at(event.x,event.y);return
-        if tool in ('plus','minus'):
-            if a is not None:p.edit(lambda:setattr(s.atom(a),'charge',s.atom(a).charge+(1 if tool=='plus' else -1)))
-            return
-        if tool=='radical':
-            if a is not None:p.edit(lambda:setattr(s.atom(a),'radicals',0 if s.atom(a).radicals else 1))
+        if tool in ('plus','minus','radical'):
+            if a is not None:
+                self.gesture={**common,'op':'marker','anchor':a,'tool':tool,'angle':None}
+                self.set_hover([a])
             return
         if tool=='chain':
             if b is not None:p.status.set('Цепь начинается на атоме или в пустом месте; на связи не рисуется.');return
@@ -225,6 +224,11 @@ class SketchGestures:
                 if self.join_hit(a,b) is None:
                     start=np.mean([s.pos(i) for i in self.join_ids(g['hit'])],axis=0);self.preview=[(start,self.world(event.x,event.y))];self.panel.status.set('Отпустите на атоме или связи второго фрагмента того же типа; Esc — отменить.')
             self.redraw();return
+        if g['op']=='marker':
+            if np.hypot(dx,dy)>5:
+                direction=self.world(event.x,event.y)-s.pos(g['anchor'])
+                if np.linalg.norm(direction)>1e-9:g['angle']=float(np.arctan2(direction[1],direction[0]))
+            self.redraw();return
         if g['op']=='pan':self.offset=g['offset']+[dx,dy]
         elif g['op'] in ('move','rotate'):
             angle=0.
@@ -279,7 +283,18 @@ class SketchGestures:
             else:self.panel.status.set('Протягивание соединительной связи начинается на атоме.')
             self.redraw();return
         try:
-            if g['op']=='chain':
+            if g['op']=='marker':
+                a=s.atom(g['anchor']);angle=g['angle'];tool=g['tool']
+                if tool=='radical':
+                    if angle is None:a.radicals=0 if a.radicals else 1
+                    else:a.radicals=max(1,a.radicals);a.radical_angle=angle
+                    if not a.radicals:a.radical_angle=None
+                else:
+                    if angle is None or not a.charge or (a.charge>0)!=(tool=='plus'):
+                        a.charge+=1 if tool=='plus' else -1
+                    if angle is not None:a.charge_angle=angle if a.charge else None
+                    if not a.charge:a.charge_angle=None
+            elif g['op']=='chain':
                 from structure_editor import chains
                 self._motion(event);chains.commit(s,g['points'],g['anchor'],g.get('sealed'));p.selection=[]
             elif g['op']=='ring':p.history.structure=self.make_ring(event);p.selection=[]

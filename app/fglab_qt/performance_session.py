@@ -43,8 +43,7 @@ class LivePerformance(QObject):
         self.timeout=QTimer(self);self.timeout.setSingleShot(True);self.timeout.timeout.connect(self.stop);self.timeout.start(30*60*1000)
         self.writer=LatestWorker(self);self.writer.ready.connect(self.saved);self.writer.failed.connect(self.failed)
         main.footer.setText('Запись производительности · Проект и приложение → Остановить запись')
-        self.action=getattr(main,'performance_action',None)
-        if self.action is not None:self.action.setText('Остановить запись производительности…')
+        main.performance_action.setText('Остановить запись производительности…')
 
     def route(self,route,key):
         self.recorder.context=('live',key or route)
@@ -57,7 +56,7 @@ class LivePerformance(QObject):
         if not self.is_recording():return
         self.timeout.stop();self.main.navigation.committed.disconnect(self.route)
         self.recorder.end_scene();self.recorder.close();self.saving=True
-        if self.action is not None:self.action.setText('Тест производительности…')
+        self.main.performance_action.setText('Тест производительности…')
         self.main.footer.setText('Сохранение профиля производительности…')
         from PySide6.QtCore import qVersion
         manifest=dict(schema=3,version=__version__,data_source='current_session',scientific_validation=False,

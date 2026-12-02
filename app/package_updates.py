@@ -4,7 +4,7 @@ import json,os,shutil,subprocess,sys,time
 
 def environment_key():
     import hashlib
-    spec=Path(__file__).resolve().parents[1]/'source/runtime-dependencies.json'
+    spec=Path(__file__).resolve().parent/'source/runtime-dependencies.json'
     return {'python':str(Path(sys.executable).resolve()),'prefix':str(Path(sys.prefix).resolve()),
             'spec_sha256':hashlib.sha256(spec.read_bytes()).hexdigest()}
 
@@ -82,7 +82,7 @@ def check(log=print):
     found=manager()
     if not found:raise UpdateUnavailable('Не найден отдельный Conda / Miniforge.')
     conda,supervisor=found
-    config=json.loads(Path(__file__).resolve().parents[1].joinpath('source/runtime-dependencies.json').read_text())
+    config=json.loads(Path(__file__).resolve().parent.joinpath('source/runtime-dependencies.json').read_text())
     # Keep the supported Python/postprocessing profile; ORCA is independent.
     specs=[p for p in config['packages']+config.get('windows_packages',[]) if any(c in p for c in '=<>')]
     command=[conda,'install','-p',str(prefix),'--override-channels','-c',config['channel'],'--update-all',*specs]

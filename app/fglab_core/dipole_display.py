@@ -17,7 +17,8 @@ def anchor(elements,xyz,choice='mass'):
 @lru_cache(maxsize=32)
 def cached_mesh(endpoints):
     from .render_mesh import arrow_mesh
-    return arrow_mesh(np.asarray(endpoints,float).reshape(2,3))
+    # Molecular cylinders have a 0.055 Å radius in the scientific renderer.
+    return arrow_mesh(np.asarray(endpoints,float).reshape(2,3),shaft_radius=.068)
 
 def mesh(dipole):
     if dipole is None:return np.empty((0,3,3)),np.empty((0,3,4)),np.empty((0,3,3))

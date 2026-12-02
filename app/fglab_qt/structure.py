@@ -159,8 +159,8 @@ class _PaintedCanvas(QWidget):
                     p.drawText(QPointF(x, max(13, min(24, self.scale * .5)) * .34 + y), text)
                 if atom.radicals:
                     p.setBrush(p.pen().color())
-                    for radical in range(atom.radicals):
-                        p.drawEllipse(QPointF((label.bounds[2] if label else 5)+3+radical*5,-max(13,min(24,self.scale*.5))*.4),2.1,2.1)
+                    from structure_editor.labels import radical_points,font_size
+                    for x,y in radical_points(atom,label,font_size(self.scale)):p.drawEllipse(QPointF(x,y),2.1,2.1)
                 p.restore()
             p.end()
             self._pictures = {key: picture}
@@ -297,6 +297,8 @@ class StructureCanvas(_PaintedCanvas):
                 self.gestures.cancel();self.tool='label';self.toolChanged.emit('label')
                 self.setCursor(Qt.CursorShape.CrossCursor);return
             if event.key() in (Qt.Key.Key_Enter,Qt.Key.Key_Return) and not self.gestures.gesture:
+                if self._label_editor is not None or event.isAutoRepeat():
+                    event.accept();return
                 point=self.gestures.pointer
                 ident=self.gestures.hit_atom(*point) if point else None
                 if ident is not None:self.labelRequested.emit(ident);return
@@ -354,16 +356,23 @@ class StructureCanvas(_PaintedCanvas):
             try:
                 with self.history.edit():set_label(self.structure,ident,entry.text())
                 self.last_label=entry.text()
-                self._edited();entry.deleteLater();self._label_editor=None;self.setFocus()
+                self.close_inline_label();self._edited();self.setFocus()
             except (ValueError,TypeError) as error:self.error.emit(str(error))
+        entry.commit_label=commit
         entry.returnPressed.connect(commit)
     def close_inline_label(self):
         entry=self._label_editor;self._label_editor=None
         if entry is not None:entry.hide();entry.deleteLater()
     def eventFilter(self,watched,event):
         from PySide6.QtCore import QEvent
-        if watched is self._label_editor and event.type()==QEvent.Type.KeyPress and event.key()==Qt.Key.Key_Escape:
-            watched.deleteLater();self._label_editor=None;self.setFocus();return True
+        if watched is self._label_editor and event.type() in (QEvent.Type.ShortcutOverride,QEvent.Type.KeyPress):
+            key=event.key()
+            if key in (Qt.Key.Key_Escape,Qt.Key.Key_Enter,Qt.Key.Key_Return):
+                event.accept()
+                if event.type()==QEvent.Type.KeyPress:
+                    if key==Qt.Key.Key_Escape:self.close_inline_label();self.setFocus()
+                    elif not event.isAutoRepeat():watched.commit_label()
+                return True
         return super().eventFilter(watched,event)
 
     def event(self,event):
@@ -384,6 +393,13 @@ class StructureCanvas(_PaintedCanvas):
         p.setPen(QPen(QColor('#16838b'),2.2,Qt.PenStyle.DashLine));p.setBrush(Qt.BrushStyle.NoBrush)
         for a,b in g.preview or []:p.drawLine(QPointF(*g.screen(a)),QPointF(*g.screen(b)))
         gesture=g.gesture
+        if gesture and gesture['op']=='marker' and gesture.get('angle') is not None:
+            from structure_editor.labels import marker_position,font_size
+            ident=gesture['anchor'];label=g.drawing().labels.get(ident)
+            dx,dy=marker_position(gesture['angle'],label.bounds if label else (-7,-7,7,7),font_size(self.scale))
+            x,y=self.position(ident);p.setPen(QColor('#168b88'));p.setBrush(QColor('#168b88'))
+            if gesture['tool']=='radical':p.drawEllipse(QPointF(x+dx,y+dy),2.4,2.4)
+            else:p.drawText(QPointF(x+dx-4,y+dy+4),'+' if gesture['tool']=='plus' else '−')
         if gesture and gesture['op']=='rect':
             from .canvas_feedback import selection_frame
             selection_frame(p,QPointF(*gesture['start']),QPointF(*gesture['last']))

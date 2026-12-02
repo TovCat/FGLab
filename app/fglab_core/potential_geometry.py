@@ -33,7 +33,7 @@ def slab_geometry(crystal,settings,m=1,n=1):
                 e=crystal.species[species].elements;elements.extend(e);xyz.append(points+shift);bonds.extend((species_bonds[species]+offset).tolist());offset+=len(e)
     return Molecule(elements,np.vstack(xyz),'Поверхность кристалла',''),np.asarray(bonds,int).reshape(-1,2),slab
 
-def plane_mesh(data,frame,probe_z_a,m=1,n=1,relief=0.,alpha=.65,resolution=None):
+def plane_mesh(data,frame,probe_z_a,m=1,n=1,relief=0.,alpha=.65,resolution=None,*,vertex_samples=False):
     """The mesh covers exactly the repeated parallelogram, never its bounding box.
 
     Sampling only affects display. Stored map values and ASCII stay untouched.
@@ -54,4 +54,4 @@ def plane_mesh(data,frame,probe_z_a,m=1,n=1,relief=0.,alpha=.65,resolution=None)
     def triangulate(a):
         t=np.concatenate([np.stack([a[:-1,:-1],a[1:,:-1],a[1:,1:]],axis=2).reshape(-1,3,a.shape[-1]),np.stack([a[:-1,:-1],a[1:,1:],a[:-1,1:]],axis=2).reshape(-1,3,a.shape[-1])])
         return t[:,[0,2,1]] if flipped else t
-    return triangulate(points),triangulate(rgba),triangulate(normals),values
+    return triangulate(points),triangulate(rgba),triangulate(normals),triangulate(values[...,None])[...,0] if vertex_samples else values

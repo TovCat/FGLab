@@ -167,7 +167,7 @@ function Get-FGLabMiniforgeInstaller([string]$CacheDirectory) {
     $target = Join-Path $CacheDirectory $config.filename
     # 0.7.1 already downloaded this alias before failing on its nonexistent checksum URL.
     $legacy = Join-Path $CacheDirectory 'Miniforge3-Windows-x86_64.exe'
-    $appRoot = Split-Path $PSScriptRoot -Parent
+    $appRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
     $local = @($target,$legacy,$env:FGLAB_MINIFORGE_INSTALLER,(Join-Path $appRoot $config.filename),(Join-Path (Join-Path $appRoot 'downloads') $config.filename)) | Where-Object { $_ } | Select-Object -Unique
     foreach ($file in $local) {
         if (Test-FGLabMiniforgeFile $file $config) {
@@ -187,7 +187,7 @@ function Invoke-FGLabStartup([switch]$Doctor) {
     $script:FGLabProbeClock = [Diagnostics.Stopwatch]::StartNew()
     Write-FGLabTrace 'A01' 'running' 0 'Проверка среды исполнения'
     Write-FGLabProgress 1 'Поиск установленного Python'
-    $appRoot = Split-Path $PSScriptRoot -Parent
+    $appRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
     if (!$env:LOCALAPPDATA) { throw 'LOCALAPPDATA is not defined; cannot install a per-user runtime.' }
     $engineRoot = Join-Path $env:LOCALAPPDATA 'FGLab'
     $baseRoot = Join-Path $engineRoot 'miniforge'
@@ -253,7 +253,7 @@ function Invoke-FGLabEntry([switch]$Doctor) {
     $exitCode = 1
     try {
         $startupLog = Initialize-FGLabLog
-        Write-FGLabStage ('FGLab 0.8.0; PowerShell ' + $PSVersionTable.PSVersion)
+        Write-FGLabStage ('FGLab 0.8.1; PowerShell ' + $PSVersionTable.PSVersion)
         Write-FGLabStage ('Startup log: ' + $startupLog)
         $exitCode = Invoke-FGLabStartup -Doctor:$Doctor
         if ($exitCode -ne 0) { throw ('Application or runtime preparation exited with code ' + $exitCode) }

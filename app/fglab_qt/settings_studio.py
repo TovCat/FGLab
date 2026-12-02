@@ -115,11 +115,10 @@ def control(widget):
 
 
 class ThemeSample(QFrame):
-    def __init__(self, choose):
-        from PySide6.QtWidgets import QPushButton
+    def __init__(self):
         super().__init__()
         def swatch(title,role):
-            w=QPushButton(title);w.setToolTip('Изменить цвет: '+title.replace('\n',' / '));w.clicked.connect(lambda:choose(role));return w
+            return QLabel(title)
         self.setFixedHeight(119)
         area=column(self,(0,0,0,0),0)
         self.head=swatch('FGLab   ·   Предпросмотр темы','sidebar')
@@ -138,7 +137,7 @@ class ThemeSample(QFrame):
             (self.rail,'workCard' if mixed and 'panel' not in overrides else 'panel','workInk' if mixed else 'muted',8),
             (self.paper,'workPaper' if mixed and 'shell' not in overrides else 'shell','workInk' if mixed else 'ink',12)):
             from fglab_core.gui_themes import readable
-            style(widget,f'QPushButton {{background:{p[bg]};color:{readable(p[ink],p[bg])};padding:{pad}px;text-align:left;border:1px solid transparent;border-radius:0;}} QPushButton:hover,QPushButton:focus {{border-color:{p["accent"]};}}')
+            style(widget,f'QLabel {{background:{p[bg]};color:{readable(p[ink],p[bg])};padding:{pad}px;text-align:left;border:1px solid transparent;border-radius:0;}}')
         style(self,f'ThemeSample {{border:1px solid {p["outline"]};}}')
 
 

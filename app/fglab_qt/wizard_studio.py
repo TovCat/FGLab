@@ -187,8 +187,6 @@ class CatalogList(QListWidget):
         self.setSpacing(3)
         self.setResizeMode(QListView.ResizeMode.Adjust)
         self.viewport().installEventFilter(self)
-        self._styled_selection=set()
-        self.itemSelectionChanged.connect(self.refresh_selection)
 
     def eventFilter(self,watched,event):
         if watched is self.viewport() and event.type()==QEvent.Type.Resize:
@@ -200,16 +198,6 @@ class CatalogList(QListWidget):
         for i in range(self.count()):
             row=self.itemWidget(self.item(i))
             if row is not None:row.setMaximumWidth(width)
-
-    def refresh_selection(self):
-        current={self.itemWidget(item) for item in self.selectedItems()}
-        current.discard(None)
-        for widget in current ^ self._styled_selection:
-            from shiboken6 import isValid
-            if isValid(widget):
-                widget.setProperty('wizSelected',widget in current)
-                widget.style().unpolish(widget);widget.style().polish(widget);widget.update()
-        self._styled_selection=current
 
     def row_widget(self, item, title, *, number=None, action=None):
         row=QFrame();row.setProperty('wizCatalogRow','catalog' if number is None else 'selected')
@@ -320,9 +308,13 @@ def apply_studio(dialog, preferences):
     QPushButton[wizButton]:disabled {{color:{c('dim')};border:1px dashed {c('disabled_border')};background:{c('disabled_bg')};}}
     QFrame[wizCatalogRow] {{background:{c('raised')};border:1px solid {c('rule')};border-radius:8px;}}
     QFrame[wizCatalogRow]:hover {{border-color:{c('accent')};}}
-    QFrame[wizCatalogRow][wizSelected="true"] {{background:{c('selected')};border-color:{c('accent')};}}
     QListWidget#wizCatalog,QListWidget#wizNav {{background:transparent;border:0;outline:0;}}
-    QListWidget#wizCatalog::item {{background:transparent;}}
+    QListWidget#wizCatalog::item,QListWidget#wizCatalog::item:selected {{background:transparent;border:0;}}
+    QListWidget#orcaStageList {{background:transparent;border:0;outline:0;}}
+    QListWidget#orcaStageList::item {{background:{d('raised')};color:{d('ink')};border:1px solid {d('border')};padding:0 6px;border-radius:7px;}}
+    QListWidget#orcaStageList::item:hover {{background:{d('hover')};}}
+    QListWidget#orcaStageList::item:selected {{color:{d('ink')};background:{d('selected')};border-color:{d('accent')};}}
+    QDialog#moleculeWizard QAbstractSpinBox[plainNumber="true"] {{padding:0 12px;}}
     QListWidget#wizNav::item {{border:1px solid transparent;border-radius:7px;padding:0 8px;color:{d('ink')};}}
     QListWidget#wizNav::item:selected {{background:{d('selected')};border-color:{d('accent')};}}
     QListWidget#wizNav::item:hover:!selected {{background:{d('raised')};}}
@@ -346,6 +338,8 @@ def apply_studio(dialog, preferences):
     [wizTone="chrome"] QPushButton[wizButton]:focus {{border-color:{d('accent')};}}
     [wizTone="chrome"] QPushButton[wizButton="primary"] {{color:{d('action_ink')};background:{d('action')};border-color:{d('accent')};}}
     [wizTone="chrome"] QPushButton[wizButton="primary"]:hover {{background:{d('action_hover')};}}
+    QPushButton#wizardAdvance[wizButton="primary"]:enabled {{border-color:transparent;}}
+    QPushButton#wizardAdvance[wizButton="primary"]:focus:enabled {{border-color:transparent;background:{d('action_hover')};}}
     [wizTone="chrome"] QPushButton[wizButton]:disabled {{color:{d('dim')};border:1px dashed {d('disabled_border')};background:{d('disabled_bg')};}}
     QTabWidget[wizTabs="true"]::pane {{border:0;border-top:1px solid {c('rule')};background:transparent;}}
     QTabBar[wizTabs="true"]::tab {{background:{c('raised')};color:{c('muted')};border:1px solid transparent;border-bottom:2px solid {c('rule')};border-top-left-radius:6px;border-top-right-radius:6px;padding:7px 10px;margin:0 3px 0 0;}}

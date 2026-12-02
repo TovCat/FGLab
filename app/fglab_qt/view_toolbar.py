@@ -25,39 +25,17 @@ class SceneButton(QToolButton):
         if self.property('caret'):
             p=QPainter(self);color='#A0ADAE' if not self.isEnabled() else '#446069';icon('mol_caret',color,12,self.devicePixelRatioF()).paint(p,self.width()-11,24,7,7)
 
-class AxesOverlay(QWidget):
-    """World orientation, fixed to the canvas; independent of data and zoom."""
-    def __init__(self,viewport):
-        super().__init__(viewport);self.viewport=viewport
-        self.setFixedSize(86,86);self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
-        self.hide()
-    def reposition(self):
-        self.move(12,max(0,self.viewport.height()-self.height()-12))
-    def paintEvent(self,event):
-        p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(QPen(QColor('#DCE5E3'),1));p.setBrush(QColor('#FDFEFE'));p.drawRoundedRect(QRectF(0.5,.5,85,85),9,9)
-        r=self.viewport.camera.rotation();origin=QPointF(43,43);font=QFont(p.font());font.setPixelSize(12);font.setBold(True);p.setFont(font)
-        occupied=[]
-        for i in sorted(range(3),key=lambda j:r[2,j]):
-            x,y=r[0,i],-r[1,i];tip=origin+QPointF(25*x,25*y);ink=QColor(('#B73045','#08704F','#235CA5')[i])
-            p.setPen(QPen(ink,2));p.drawLine(origin,tip);p.setBrush(ink);p.drawEllipse(tip,2.5,2.5)
-            positions=[origin+QPointF(33*x,33*y),QPointF(44,10),QPointF(72,18),QPointF(14,68),QPointF(70,71)]
-            label=next((v for v in positions if all(abs(v.x()-q.x())>13 or abs(v.y()-q.y())>13 for q in [origin,*occupied])),positions[-1])
-            occupied.append(label);p.setPen(ink);p.drawText(QRectF(label.x()-7,label.y()-8,14,16),Qt.AlignmentFlag.AlignCenter,'XYZ'[i])
-
 class FloatingViewToolbar(QWidget):
     def __init__(self,viewport):
-        super().__init__(viewport);self.viewport=viewport;self._progress=0.;self.target=False;self._layout_size=None;self.setMouseTracking(True);self.body=ToolbarPaper(self);self.buttons={};self.menu=QMenu(self)
+        super().__init__(viewport);self.viewport=viewport;self._progress=0.;self.target=False;self._layout_size=None;self.setMouseTracking(True);self.body=ToolbarPaper(self,outlined=True);self.buttons={};self.menu=QMenu(self)
         for title,value in [('Вдоль X/a','x'),('Вдоль Y/b','y'),('Вдоль Z/c','z'),('Вдоль −X/−a','-x'),('Вдоль −Y/−b','-y'),('Вдоль −Z/−c','-z')]:self.menu.addAction(title,lambda checked=False,v=value:self.set_view(v))
         self.actions=[('fit','Центрировать (F)',viewport.fit_scene),('view','Вид',self.show_menu),('axes','Показать оси',self.axes),('render','Отрисовка',lambda:getattr(viewport,'drawing_requested',lambda:None)()),('number','Нумерация атомов',self.numbers),('png','Экспорт в PNG',lambda:getattr(viewport,'export_requested',lambda:None)())]
         for key,title,call in self.actions:
             b=SceneButton(self.body);b.setObjectName('scene_'+key);b.setToolTip(title);b.setFocusPolicy(Qt.FocusPolicy.StrongFocus);b.setProperty('sceneTool',True);b.setProperty('caret',key in ('view','render'));b.clicked.connect(call);b.installEventFilter(self);self.buttons[key]=b
-        self.axes_overlay=AxesOverlay(viewport)
         self.buttons['axes'].setCheckable(True);self.buttons['axes'].toggled.connect(self.refresh_icons)
-        viewport.framePrepared.connect(self.axes_overlay.update)
         self.buttons['number'].setCheckable(True);self.buttons['number'].setChecked(viewport.numbering);self.buttons['number'].toggled.connect(self.refresh_icons)
         if hasattr(viewport,'numberingChanged'):viewport.numberingChanged.connect(self.sync_numbering)
-        self.grip_paper=ToolbarPaper(self,True);self.grip_paper.setFixedSize(44,40);self.grip=QToolButton(self.grip_paper);self.grip.setGeometry(0,0,44,40);self.grip.setIcon(icon('mol_toolbar','#50656B',18,self.devicePixelRatioF()));self.grip.setIconSize(QSize(18,18));self.grip.setToolTip('Показать инструменты холста');self.grip.setStyleSheet('QToolButton {background:transparent;border:0;padding:0;} QToolButton:focus {background:#EAF1F2;border:0;}');self.grip.clicked.connect(self.open_grip);self.grip.installEventFilter(self);self.overflow=QMenu(self);self.overflow_actions={}
+        self.grip_paper=ToolbarPaper(self,True,outlined=True);self.grip_paper.setFixedSize(44,40);self.grip=QToolButton(self.grip_paper);self.grip.setGeometry(0,0,44,40);self.grip.setIcon(icon('mol_toolbar','#50656B',18,self.devicePixelRatioF()));self.grip.setIconSize(QSize(18,18));self.grip.setToolTip('Показать инструменты холста');self.grip.setStyleSheet('QToolButton {background:transparent;border:0;padding:0;} QToolButton:focus {background:#EAF1F2;border:0;}');self.grip.clicked.connect(self.open_grip);self.grip.installEventFilter(self);self.overflow=QMenu(self);self.overflow_actions={}
         for key,title,call in self.actions:
             action=self.overflow.addAction(title);self.overflow_actions[key]=action
             if key=='number':action.setCheckable(True);action.triggered.connect(lambda checked:(self.buttons['number'].setChecked(checked),self.numbers()))
@@ -77,7 +55,7 @@ class FloatingViewToolbar(QWidget):
         for key,b in self.buttons.items():
             checked=key in ('number','axes') and b.isChecked();ink='#2F5A86' if key=='fit' else '#1D6758' if checked else '#446069';ink=ink if b.isEnabled() else '#A0ADAE';b.setIcon(icon('mol_'+key,ink,17,self.devicePixelRatioF()));b.setIconSize(QSize(17,17))
     def reposition(self):
-        available=max(44,self.viewport.width()-24);tiny=available<240;content=min(292,available);self.axes_overlay.reposition()
+        available=max(44,self.viewport.width()-24);tiny=available<240;content=min(292,available)
         if content!=self._layout_size:
             self._layout_size=content;ratio=content/292;self.body.setFixedSize(content,62);boxes=[];groups=[];x=9
             for count in (2,2,2):
@@ -141,11 +119,10 @@ class FloatingViewToolbar(QWidget):
         else:
             cell=getattr(self.viewport,'crystal_cell',None);basis=np.asarray(cell) if cell is not None else np.eye(3);index='xyz'.index(axis[-1]);direction=basis[index]*(-1 if axis.startswith('-') else 1);up=basis[1] if index==2 else basis[2];camera.look_along(direction,up);self.viewport.prepare()
     def axes(self):
-        visible=self.buttons['axes'].isChecked();self.axes_overlay.setVisible(visible)
-        if visible:self.axes_overlay.raise_();self.axes_overlay.update();self.raise_()
+        self.viewport.set_world_axes(self.buttons['axes'].isChecked())
     def numbers(self):self.viewport.numbering=self.buttons['number'].isChecked();self.viewport.prepare()
     def set_theme(self,p):
         # This is the white scientific-canvas toolbar from Tk in every GUI theme.
         from .theme_binding import style,style_roles
-        style(self,"QToolButton[sceneTool=true] {background:transparent;border:0;outline:0;border-radius:7px;padding:0;} QToolButton#scene_fit {background:#ECF4FF;} QToolButton[sceneTool=true]:hover,QToolButton[sceneTool=true]:focus {background:#EEF4F2;} QToolButton[sceneTool=true]:pressed {background:#DCE9E4;} QToolButton[sceneTool=true]:checked {background:#DAEFE7;}");self.refresh_icons()
+        style(self,"QToolButton[sceneTool=true] {background:transparent;border:1px solid #DCE5E3;outline:0;border-radius:7px;padding:0;} QToolButton#scene_fit {background:#ECF4FF;} QToolButton[sceneTool=true]:hover,QToolButton[sceneTool=true]:focus {background:#EEF4F2;} QToolButton[sceneTool=true]:pressed {background:#DCE9E4;} QToolButton[sceneTool=true]:checked {background:#DAEFE7;}");self.refresh_icons()
         for key,action in self.overflow_actions.items():action.setIcon(icon('mol_'+key,p['ink'],17,self.devicePixelRatioF()))

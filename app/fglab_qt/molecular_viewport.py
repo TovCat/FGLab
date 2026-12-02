@@ -13,6 +13,7 @@ class MolecularViewport(CPUViewport):
     def __init__(self,parent=None,preferences=None):
         self.gl=None;self.backend='cpu';self.preferences=dict(preferences or {})
         super().__init__(parent)
+        self.show_world_axes=False
         self.numbering=False
         self.molecule_style='ball_stick';self.atom_scale=1.;self.hide_hydrogens=False
         self.camera.look_along([0,0,1],[0,1,0]);self.camera.half_height=5.
@@ -24,7 +25,7 @@ class MolecularViewport(CPUViewport):
         from .scene_export import SceneExport
         self.toolbar=FloatingViewToolbar(self);self.setMouseTracking(True)
         from .canvas_feedback import GestureHelp,EDITOR_HELP
-        self.gesture_help=GestureHelp(self,EDITOR_HELP,top=58,outlined=False)
+        self.gesture_help=GestureHelp(self,EDITOR_HELP,top=58,outlined=True)
         self.toolbar.reposition()
         if self.gl:self.gl.setMouseTracking(True)
         self.drawing_requested=self.show_drawing;self.export_requested=self.save_png
@@ -41,6 +42,8 @@ class MolecularViewport(CPUViewport):
         self.gl.allocationChanged.connect(self.schedule_prepare,Qt.ConnectionType.QueuedConnection)
         self.gl.contextInitialized.connect(self.schedule_prepare,Qt.ConnectionType.QueuedConnection)
         self.backend='gpu';self.gl.show();self.gl.raise_()
+    def set_world_axes(self,visible):
+        self.show_world_axes=bool(visible);self.prepare()
     def schedule_prepare(self):
         if not self._released and self.backend=='gpu':self.timer.start(0)
     def showEvent(self,event):
@@ -68,7 +71,7 @@ class MolecularViewport(CPUViewport):
             packets=[arrow_mesh(p) for p in vectors]
             self._vectors_mesh=tuple(np.concatenate([p[k] for p in packets]) for k in range(3)) if packets else None
             self._vectors_key=vectors
-        signature=(model_key,camera,size,selected,self.numbering,self.feedback_key(),atom_colors,extra_labels,dipole,vectors,self.molecule_style,self.atom_scale,self.hide_hydrogens)
+        signature=(model_key,camera,size,selected,self.numbering,self.feedback_key(),atom_colors,extra_labels,dipole,vectors,self.molecule_style,self.atom_scale,self.hide_hydrogens,self.show_world_axes)
         if signature==self.frame_key and self.gl.frame_key==self._gl_key:
             self.framePrepared.emit();return
         if signature==self.pending and self.gl.model_key==self._gl_key:
@@ -101,6 +104,9 @@ class MolecularViewport(CPUViewport):
             scene.world_labels=self._base_labels+list(extra_labels)
             feedback=[] if self.preview is None else [self.preview]
             scene.world_lines=(np.asarray(feedback).reshape(-1,2,3),np.tile(to_rgba('#168b88'),(len(feedback),1)),np.full(len(feedback),2.)) if feedback else None
+            if self.show_world_axes:
+                from .world_axes import merged
+                scene.world_lines,scene.world_labels=merged(getattr(scene,'world_lines',None),scene.world_labels,self.camera.half_height)
         self.gl.bind(self._gl_key,self._geometry_cache,scene_revision,setup)
         if not self._interactive_frame:self.gl.prepare_current()
     def fit_scene(self):
@@ -128,6 +134,9 @@ class MolecularViewport(CPUViewport):
         if self.vector_endpoints:
             from fglab_core.render_mesh import arrow_mesh
             packets=[arrow_mesh(p) for p in self.vector_endpoints];scene.set_vectors(tuple(np.concatenate([p[k] for p in packets]) for k in range(3)))
+        if self.show_world_axes:
+            from .world_axes import merged
+            scene.world_lines,scene.world_labels=merged(getattr(scene,'world_lines',None),scene.world_labels,self.camera.half_height)
         document=prepare(capture(scene),detached=True);document['_world_numbering']=True;return document
     def show_drawing(self):
         from .view_dialog import MoleculeDrawingDialog

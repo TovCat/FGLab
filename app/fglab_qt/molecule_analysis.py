@@ -37,6 +37,12 @@ class ChargesDialog(QDialog):
         host=QWidget();col=QVBoxLayout(host);col.setContentsMargins(0,0,0,0);col.addWidget(QLabel('Диполь ×, Å/D'))
         self.scale=QLineEdit('1.0');self.scale.textEdited.connect(self.apply);col.addWidget(self.scale);self.scale.setAccessibleName('Диполь ×, Å/D');options.addWidget(host);root.addWidget(studio.wrap(options))
         self.message=QLabel();self.message.setWordWrap(True);root.addWidget(self.message)
+        dipole=np.asarray(summary.get('dipole_debye',[]),float)
+        value=f'{np.linalg.norm(dipole):.6g}' if dipole.shape==(3,) and np.isfinite(dipole).all() else 'Нет данных'
+        metric=QHBoxLayout();caption=QLabel('Дипольный момент |μ|, D');metric.addWidget(caption)
+        self.dipole_value=QLineEdit(value);self.dipole_value.setReadOnly(True)
+        self.dipole_value.setAccessibleName(caption.text());self.dipole_value.setToolTip('Модуль рассчитанного дипольного момента; значение можно скопировать.')
+        metric.addWidget(self.dipole_value,1);root.addWidget(studio.wrap(metric))
         row=QHBoxLayout();row.addWidget(QLabel('Начало диполя'));self.origin=QComboBox()
         from fglab_core.dipole_display import ANCHORS
         for key,title in ANCHORS:
@@ -58,10 +64,8 @@ class ChargesDialog(QDialog):
         return self.styles[name]
     def source_changed(self,*args):
         self.updating=True;style=self.charge_style();self.bounds['negative'].setText(f"{style['minimum']:.6g}");self.bounds['positive'].setText(f"{style['maximum']:.6g}");self.updating=False
-        for key,b in self.color_buttons.items():
-            color=QColor(style[key]);rgb=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in color.getRgbF()[:3]]
-            ink='#111111' if np.dot(rgb,[.2126,.7152,.0722])>.20 else '#ffffff'
-            b.setText(color.name().upper());b.setStyleSheet(f'QPushButton {{background-color:{color.name()};color:{ink};border:1px solid {ink};border-radius:4px;}}')
+        from .color_swatch import set_swatch
+        for key,b in self.color_buttons.items():set_swatch(b,style[key])
         self.apply()
     def pick_color(self,key):
         color=QColorDialog.getColor(QColor(self.charge_style()[key]),self,'Цвет заряда')
@@ -111,11 +115,12 @@ class OptimizationDialog(QDialog):
     def __init__(self,owner,result):
         super().__init__(owner);self.owner=owner;self.result=result;self.summary=result['summary'];self.selected=None;self.rows=[]
         self._fit_on_show=True
-        self.setWindowTitle('История оптимизации ORCA');self.resize(1120,700);self.setMinimumSize(850,500)
+        self.setWindowTitle('История оптимизации ORCA');self.resize(1120,700);self.setMinimumSize(610,430)
         layout=QVBoxLayout(self);studio.root_layout(self,layout)
         self.history=self.summary.get('optimization_history',{})
         split=QSplitter();split.setHandleWidth(6);left=QWidget();col=QVBoxLayout(left);col.setContentsMargins(0,0,0,0)
-        self.figure=Figure(figsize=(6,5),layout='constrained');self.figure._fglab_result_folder=str(result.get('folder',''));self.energy_ax,self.ratio_ax=self.figure.subplots(2,1,sharex=True);self.canvas=ScientificCanvas(self.figure);col.addWidget(self.canvas,1)
+        self.figure=Figure(figsize=(6,5),layout='constrained');self.figure._fglab_result_folder=str(result.get('folder',''));self.energy_ax,self.ratio_ax=self.figure.subplots(2,1,sharex=True);from .optimization_plot import OptimizationCanvas
+        self.canvas=OptimizationCanvas(self.figure,self.energy_ax,self.ratio_ax);col.addWidget(self.canvas,1)
         self.table=ClearableTable();self.table.setMaximumHeight(210);self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows);self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.model=SnapshotTable(('Шаг','E / Eh','MAX g','RMS g','MAX step','RMS step'),self);self.table.setModel(self.model);self.table.verticalHeader().hide();self.table.horizontalHeader().setStretchLastSection(True);self.table.verticalHeader().setDefaultSectionSize(24)
         self.table.selectionModel().selectionChanged.connect(self.table_selected);col.addWidget(self.table);split.addWidget(left)
@@ -143,16 +148,13 @@ class OptimizationDialog(QDialog):
         for key,label in {'energy_change_hartree':'ΔE','max_gradient_au':'MAX g','rms_gradient_au':'RMS g','max_displacement_bohr':'MAX step','rms_displacement_bohr':'RMS step'}.items():
             values=[abs(r[key])/r['tolerances'][key] if r.get(key) is not None and r.get('tolerances',{}).get(key,0)>0 else np.nan for r in self.rows]
             if np.isfinite(values).any():self.ratio_ax.plot(x,np.maximum(values,1e-12),'o-',label=label,markersize=2);self.ratios[key]=values
-        self.ratio_ax.axhline(1,color='#888888',ls='--',lw=1);self.ratio_ax.set_yscale('log');self.ratio_ax.set_ylabel('|значение|\n/ допуск',fontsize=9);self.ratio_ax.set_xlabel('Цикл ORCA')
+        self.ratio_ax.axhline(1,color='#888888',ls='--',lw=1);self.ratio_ax.set_yscale('log');self.ratio_ax.set_ylabel('|значение| / допуск');self.ratio_ax.set_xlabel('Цикл ORCA')
         if self.ratios:self.ratio_ax.legend(fontsize=7,ncol=3)
         self.ratio_marker=self.ratio_ax.scatter([],[],s=50,facecolors='none',edgecolors='#d74747',zorder=6)
-        from matplotlib.ticker import LogFormatterMathtext,LogLocator,NullFormatter,MaxNLocator
-        self.energy_ax.ticklabel_format(axis='y',style='sci',scilimits=(0,0),useOffset=False,useMathText=True)
-        self.figure.align_ylabels((self.energy_ax,self.ratio_ax))
+        from matplotlib.ticker import LogFormatterMathtext,LogLocator,NullFormatter
         self.ratio_ax.yaxis.set_major_locator(LogLocator(base=10,subs=(1,)))
         self.ratio_ax.yaxis.set_major_formatter(LogFormatterMathtext(base=10,labelOnlyBase=True))
         self.ratio_ax.yaxis.set_minor_formatter(NullFormatter())
-        self.ratio_ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         self._marker_layer=MarkerLayer(self.canvas,(self.energy_marker,self.ratio_marker))
         self._marker_layer.update()
         self.preview.bind(self.result['molecule'],fit=self.isVisible())
@@ -191,7 +193,7 @@ class OptimizationDialog(QDialog):
             with open(path,'w',newline='',encoding='utf8') as stream:w=csv.DictWriter(stream,keys,extrasaction='ignore');w.writeheader();w.writerows(self.rows)
     def export_png(self):
         path,_=QFileDialog.getSaveFileName(self,'PNG','optimization.png','PNG (*.png)')
-        if path:self.figure.savefig(path,dpi=200,bbox_inches='tight')
+        if path:self.canvas.draw();self.figure.savefig(path,dpi=200,bbox_inches='tight')
     def export_xyz(self):
         if self.selected is None or self.rows[self.selected].get('geometry_a') is None:return
         path,_=QFileDialog.getSaveFileName(self,'XYZ шага','step.xyz','XYZ (*.xyz)')
@@ -205,10 +207,12 @@ class OptimizationDialog(QDialog):
 class NumericDialog(QDialog):
     def __init__(self,owner,rows):
         super().__init__(owner);self.setWindowTitle('Прочие свойства');self.resize(850,420);layout=QVBoxLayout(self)
-        self.table=ClearableTable();self.model=SnapshotTable(('Свойство','Значение','Единица','Уровень теории','Расчёт'),self);self.model.bind_snapshot(range(len(rows)),rows);self.table.setModel(self.model);self.table.horizontalHeader().setStretchLastSection(True);self.table.resizeColumnsToContents();layout.addWidget(self.table)
+        from .table import CopyableCellTable
+        self.table=CopyableCellTable();self.model=SnapshotTable(('Свойство','Значение','Единица','Уровень теории','Расчёт'),self);self.model.bind_snapshot(range(len(rows)),rows);self.table.setModel(self.model);self.table.horizontalHeader().setStretchLastSection(True);self.table.resizeColumnsToContents();layout.addWidget(self.table)
         export=QPushButton('CSV');export.clicked.connect(self.export);layout.insertWidget(0,export,0,Qt.AlignmentFlag.AlignRight)
         self.table.setAlternatingRowColors(True);self.table.verticalHeader().hide()
-        studio.root_layout(self,layout);studio.apply(self)
+        self.table.setToolTip('Выделите ячейки; Ctrl+C копирует выделенные значения.')
+        studio.root_layout(self,layout);studio.apply(self,owner.preferences)
     def export(self):
         file,_=QFileDialog.getSaveFileName(self,'CSV','properties.csv','CSV (*.csv)')
         if file:

@@ -123,14 +123,15 @@ class MoleculeWorkspace(QWidget):
         self.table.setToolTip('Сохранённые наблюдаемые и параметры выбранного расчёта.')
         self.content.addWidget(self.table)
         from .spectrum import SpectrumPanel
-        self.spectrum=SpectrumPanel()
+        self.spectrum=SpectrumPanel(group_bounds=True)
         self.figure=self.spectrum.figure;self.axis=self.spectrum.axis;self.line=self.spectrum.line;self.plot=self.spectrum.plot
         self.spectrum.changed.connect(self.spectrum_changed);self.spectrum.failed.connect(self.failure)
         self.content.addWidget(self.spectrum)
         from .uv_spectrum import UVSpectrumPanel
         self.uv_spectrum=UVSpectrumPanel();self.content.addWidget(self.uv_spectrum)
         self.uv_spectrum.changed.connect(self.spectrum_changed);self.uv_spectrum.failed.connect(self.failure)
-        self.vibrations_button=QPushButton('Колебания · 3D');self.vibrations_button.clicked.connect(self.open_vibrations);self.spectrum.layout().itemAt(0).widget().widget().layout().itemAt(0).layout().insertWidget(4,self.vibrations_button)
+        self.ir_vibrations=None
+        self.spectrum.modeChanged.connect(self.select_ir_mode)
         body.addWidget(self.content,1); root.addWidget(self.card,1)
         self.status=QLabel('',self);self.status.hide()
         from .molecule_inventory import InventoryDialog
@@ -201,6 +202,7 @@ class MoleculeWorkspace(QWidget):
         self.content.setCurrentWidget(self.viewport)
         self.model.bind_snapshot((),())
         self.spectrum.clear();self.uv_spectrum.clear()
+        if self.ir_vibrations:self.ir_vibrations.clear()
         self.viewport.selected=[]; self.viewport.cancel_gesture()
         if self.snapshot:
             from geometry_editor.model import Molecule
@@ -417,6 +419,8 @@ class MoleculeWorkspace(QWidget):
             from fglab_core.molecule_context import geometry_key
             m=self.viewport.molecule;reference['input_geometry_key']=geometry_key(m.elements,m.xyz)
         self.dialog.bind(snapshot,self.store.root,resources={k:getattr(self,'preferences',{}).get(k,2 if k=='cores' else 512) for k in ('cores','memory_per_core_mb')},reference=reference,preserve_state=self.result is not None)
+        if self.result and (self.result['summary'].get('optimized') or (reference or {}).get('category')=='optimized'):
+            self.dialog.geometry_mode_changed('initial')
         if self.dialog.isMinimized():self.dialog.showNormal()
         else:self.dialog.show()
         self.dialog.raise_();self.dialog.activateWindow()
@@ -543,15 +547,26 @@ class MoleculeWorkspace(QWidget):
 
     def choose_result(self,records):
         from .atom_table import ClearableTable
-        dialog=QDialog(self);dialog.setWindowTitle('Выберите результат');dialog.resize(600,95+min(6,len(records))*30)
-        layout=QVBoxLayout(dialog);table=ClearableTable();model=SnapshotTable(('Расчёт','Метод / базис','Среда'),table)
-        rows=[]
-        for record in records:
-            data=record.get('_metadata',{});s=data.get('settings',{});rows.append((record['name'],s.get('functional','')+' / '+s.get('basis',''),s.get('solvent','gas')))
-        model.bind_snapshot(range(len(rows)),rows);table.setModel(model);table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows);table.setSelectionMode(QTableView.SelectionMode.SingleSelection);table.horizontalHeader().setStretchLastSection(True);layout.addWidget(table)
-        table.doubleClicked.connect(lambda index:dialog.accept());button=QPushButton('Открыть');button.clicked.connect(dialog.accept);layout.addWidget(button,0,Qt.AlignmentFlag.AlignRight)
+        from .molecule_data import analysis_result_row
+        from PySide6.QtWidgets import QHeaderView
+        dialog=QDialog(self);dialog.setWindowTitle('Выберите результат')
+        screen=(self.screen() or dialog.screen()).availableGeometry()
+        dialog.resize(min(890,screen.width()-26),min(screen.height()-40,110+min(9,len(records))*32))
+        layout=QVBoxLayout(dialog);table=ClearableTable()
+        model=SnapshotTable(('Расчёт','Метод / базис','Среда','Заряд / спин · состояние'),table)
+        model.bind_snapshot(range(len(records)),[analysis_result_row(r) for r in records])
+        table.setModel(model);table.setSelectionMode(QTableView.SelectionMode.SingleSelection)
+        table.setAlternatingRowColors(True);table.verticalHeader().hide()
+        header=table.horizontalHeader()
+        header.setSectionResizeMode(0,QHeaderView.ResizeMode.Stretch)
+        for column in (1,2,3):header.setSectionResizeMode(column,QHeaderView.ResizeMode.ResizeToContents)
+        layout.addWidget(table)
+        table.doubleClicked.connect(lambda index:dialog.accept())
+        button=QPushButton('Открыть');button.setEnabled(False);button.clicked.connect(dialog.accept)
+        table.selectionModel().selectionChanged.connect(lambda *_:button.setEnabled(table.selectionModel().hasSelection()))
+        layout.addWidget(button,0,Qt.AlignmentFlag.AlignRight)
         from . import molecule_result_studio as studio
-        studio.root_layout(dialog,layout);studio.apply(dialog,self.preferences);table.verticalHeader().hide()
+        studio.root_layout(dialog,layout);studio.primary(button);studio.apply(dialog,self.preferences)
         try:
             if dialog.exec()!=QDialog.DialogCode.Accepted:return None
             selected=table.selectionModel().selectedRows()
@@ -596,23 +611,33 @@ class MoleculeWorkspace(QWidget):
             dialog=QDialog(self);dialog.setWindowTitle('Сводка и происхождение');dialog.resize(850,600);layout=QVBoxLayout(dialog);text=QPlainTextEdit();text.setReadOnly(True);text.setPlainText(format_summary(result['summary']));layout.addWidget(text);from . import molecule_result_studio as studio;studio.format_readonly(text);studio.root_layout(dialog,layout);studio.apply(dialog,self.preferences);self.retain_analysis(('summary',result['folder'],result.get('revision',())),dialog);return
         if key not in ('ir','uv','charges','optimization') or key=='optimization' and result['summary'].get('excited_optimization') or key=='uv' and any(result['summary'].get(k) for k in ('vibronic','excited_optimization','soc')):
             window=self.analysis_host().open(key,result);self.track_analysis(key,window);return
-        if getattr(self,'native_analysis',None):
-            self.native_analysis.reset();self.viewport.scene_picker=False;self.viewport.bind(result['molecule'])
         if key in ('ir','uv'):
             panel=self.spectrum if key=='ir' else self.uv_spectrum
             dialog=self._spectrum_dialogs.get(key)
             if dialog is None:
                 self.content.removeWidget(panel)
                 dialog=QDialog(self);dialog.setWindowTitle('ИК-спектр' if key=='ir' else 'УФ-спектр')
-                dialog.resize(1050,750);layout=QVBoxLayout(dialog);layout.addWidget(panel)
+                screen=dialog.screen().availableGeometry()
+                dialog.resize(min(1180 if key=='ir' else 1050,screen.width()-24),min(750,screen.height()-56));layout=QVBoxLayout(dialog)
+                if key=='ir':
+                    from PySide6.QtWidgets import QSplitter
+                    from .ir_vibration_preview import IRVibrationPreview
+                    split=QSplitter();split.setChildrenCollapsible(False);split.addWidget(panel)
+                    self.ir_vibrations=IRVibrationPreview(self.preferences,split)
+                    split.setStretchFactor(0,7);split.setStretchFactor(1,3)
+                    split.setSizes([740,340]);layout.addWidget(split)
+                    dialog.finished.connect(self.ir_vibrations.pause)
+                    dialog.idle=lambda:panel.idle() and self.ir_vibrations.idle()
+                else:layout.addWidget(panel);dialog.idle=panel.idle
                 from . import molecule_result_studio as studio
                 studio.root_layout(dialog,layout);panel.use_molecule_result_studio();studio.apply(dialog,self.preferences)
-                dialog.idle=panel.idle
                 self._spectrum_dialogs[key]=dialog
             self.bind_spectrum(key,result)
             panel.show();dialog.show();dialog.raise_()
             self.track_analysis(key,dialog)
             return dialog
+        if getattr(self,'native_analysis',None):
+            self.native_analysis.reset();self.viewport.scene_picker=False;self.viewport.bind(result['molecule'])
         linked=tuple((record or {}).get('equivalent_folders',[])) if key=='charges' else ()
         stamp=tuple((f,tuple((Path(f)/n).stat().st_mtime_ns for n in ('summary.json','electronic-properties.json') if (Path(f)/n).is_file())) for f in linked)
         token=(key,result['folder'],result.get('revision',()),stamp);current=self.analysis_windows.get(token)
@@ -638,16 +663,25 @@ class MoleculeWorkspace(QWidget):
 
     def bind_spectrum(self,key,result):
         identity=(self.store.identity,str(result['folder']),result.get('revision',()))
-        if self._spectrum_results.get(key,(None,))[0]==identity:return
+        if self._spectrum_results.get(key,(None,))[0]==identity:
+            if key=='ir' and self.ir_vibrations:self.ir_vibrations.bind(result,identity)
+            return
         self._spectrum_results[key]=(identity,result)
         (self.spectrum if key=='ir' else self.uv_spectrum).figure._fglab_result_folder=str(result['folder'])
-        if key=='ir':self.spectrum.bind(result.get('ir_data'),result.get('ir_curve'),identity)
+        if key=='ir':
+            self.spectrum.bind(result.get('ir_data'),result.get('ir_curve'),identity)
+            if self.ir_vibrations:self.ir_vibrations.bind(result,identity)
         else:self.uv_spectrum.bind(result['summary'].get('excited_states'),identity=identity)
 
+    def select_ir_mode(self,index):
+        if self.ir_vibrations:self.ir_vibrations.select_spectrum_row(index)
+
     def open_vibrations(self):
+        # The diagnostic capture and alternative result routes use this same
+        # analysis window; opening a mode never rebinds the workspace canvas.
         result=self._spectrum_results.get('ir',(None,self.result))[1]
-        if result:
-            host=self.analysis_host();host.ensure_ui();host.panel.bind_result(result);host.panel.open_vibrations()
+        if result is not None and result.get('ir_data'):
+            return self.show_analysis('ir',result)
 
     def analysis_host(self):
         if not getattr(self,'native_analysis',None):
@@ -688,12 +722,13 @@ class MoleculeWorkspace(QWidget):
 
     def busy(self):return self._preparing_job or self.job.submission_pending or bool(getattr(self,"native_analysis",None) and self.native_analysis.busy())
     def idle(self):
-        return (not getattr(self,"native_analysis",None) or self.native_analysis.idle()) and self.worker.idle() and self.writer.idle() and self.dialog.worker.idle() and self.dialog.advisor_worker.idle() and self.viewport.idle() and self.job.idle() and self.spectrum.idle() and self.uv_spectrum.idle()
+        return (not getattr(self,"native_analysis",None) or self.native_analysis.idle()) and self.worker.idle() and self.writer.idle() and self.dialog.worker.idle() and self.dialog.advisor_worker.idle() and self.viewport.idle() and self.job.idle() and self.spectrum.idle() and self.uv_spectrum.idle() and (self.ir_vibrations is None or self.ir_vibrations.idle())
 
     def shutdown(self):
         if getattr(self,"native_analysis",None):self.native_analysis.shutdown()
         self.dialog.timer.stop();self.dialog.reject();self.properties_dialog.close()
         self.spectrum.shutdown();self.uv_spectrum.shutdown()
+        if self.ir_vibrations:self.ir_vibrations.shutdown()
         for window in (*self.analysis_windows.values(),*self._spectrum_dialogs.values()):
             window.close()
             if hasattr(window,'dispose'):window.dispose()

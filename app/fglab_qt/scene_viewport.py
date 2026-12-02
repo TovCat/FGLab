@@ -17,8 +17,9 @@ class SceneViewport(MolecularViewport):
     sceneClicked=Signal(object)
     sceneHovered=Signal(object)
     cameraChanged=Signal()
+    drawingSourceChanged=Signal()
     def __init__(self,parent=None,preferences=None):
-        self.document=None;self.scene_revision=0;self.frame_layers=None;self.frame_provider=None;self._scene_press=None;self.scene_picker=False;self._display_style_overrides={};self.show_crystal_axes=False
+        self.document=None;self.scene_revision=0;self.drawing_revision=0;self.scalar_readout=None;self.frame_layers=None;self.frame_provider=None;self._scene_press=None;self.scene_picker=False;self._display_style_overrides={};self.show_crystal_axes=False
         super().__init__(parent,preferences);self.camera=Camera();self.mode='orbit';self.setMouseTracking(True)
         if self.gl:self.gl.setMouseTracking(True)
         from fglab_core.gui_themes import palette
@@ -35,20 +36,31 @@ class SceneViewport(MolecularViewport):
         return show(self)
     def bind(self,molecule,fit=False):
         self.document=None;self.frame_provider=None;self.frame_layers=None
+        self.drawing_revision+=1;self.drawingSourceChanged.emit()
+        if self.scalar_readout:self.scalar_readout.bind(None)
         return super().bind(molecule,fit)
-    def bind_document(self,document,fit=False):
+    def bind_document(self,document,fit=False,*,drawing_update=False):
         from geometry_editor.model import Molecule
         if self._display_style_overrides:document=dict(document,style=dict(document['style'],**self._display_style_overrides))
-        m=Molecule.from_scene_graph(*document['guest'])
-        ids=m.ids
-        self.molecule=m;self.selected=[ids[i] for i in document['selected'] if 0<=i<len(ids)]
+        if not drawing_update:
+            m=Molecule.from_scene_graph(*document['guest'])
+            ids=m.ids
+            self.molecule=m;self.selected=[ids[i] for i in document['selected'] if 0<=i<len(ids)]
+            self.drawing_revision+=1
+        else:
+            document=dict(document,selected=self.document['selected'],host_selected=self.document['host_selected'])
         self.document=document;self.scene_revision+=1;self.frame_revision+=1;self.pending=None
+        if not drawing_update:self.drawingSourceChanged.emit()
+        if self.scalar_readout is None and (document.get('probe') or document.get('scalar')):
+            from .scalar_readout import ScalarReadout
+            self.scalar_readout=ScalarReadout(self)
+        if self.scalar_readout:self.scalar_readout.bind(document)
         if fit:self.fit_scene()
         else:self.prepare()
     def fit_scene(self):
         if self.document is not None:
             from fglab_core.molecular_style import atom_radii
-            value=self.frame_document();d=value[0] if isinstance(value,tuple) else value;parts=[]
+            value=self.frame_document(include_world_axes=False);d=value[0] if isinstance(value,tuple) else value;parts=[]
             for key in ('host','guest'):
                 elements,xyz,_=d[key]
                 if len(xyz):
@@ -60,7 +72,7 @@ class SceneViewport(MolecularViewport):
             if d['world_lines'] is not None and len(d['world_lines'][0]):parts.append(d['world_lines'][0].reshape(-1,3))
             if parts:self.camera.fit(np.vstack(parts),max(.1,self.width()/max(1,self.height())))
         self.prepare()
-    def frame_document(self,include_axes=True):
+    def frame_document(self,include_axes=True,include_world_axes=True):
         if self.document is None:return super().frame_document()
         d=self.document
         value=self.frame_provider(self.camera,d) if self.frame_provider is not None else d
@@ -73,6 +85,10 @@ class SceneViewport(MolecularViewport):
             lines,colors,widths,labels=crystal_axes(cell);old=d['world_lines']
             if old is not None:lines,colors,widths=(np.concatenate((a,b)) for a,b in zip(old,(lines,colors,widths)))
             d=dict(d,world_lines=(lines,colors,widths),world_labels=[*d['world_labels'],*labels])
+        if include_axes and include_world_axes and self.show_world_axes:
+            from .world_axes import merged
+            lines,labels=merged(d['world_lines'],d['world_labels'],self.camera.half_height)
+            d=dict(d,world_lines=lines,world_labels=labels)
         return (d,part) if isinstance(value,tuple) else d
     def set_crystal_axes(self,on):
         self.show_crystal_axes=bool(on)
@@ -84,7 +100,7 @@ class SceneViewport(MolecularViewport):
         if self.document is None:return super().prepare()
         ratio=self.devicePixelRatioF();size=(round(self.width()*ratio),round(self.height()*ratio))
         if min(size)<=0:return
-        camera=self.camera.snapshot();value=self.frame_document();d,part=value if isinstance(value,tuple) else (value,None);d=dict(d,style=dict(d['style'],numbering=self.numbering));revision=(self.scene_revision,part);key=(revision,camera,size,self.numbering,tuple(d['selected']),tuple(d['host_selected']),getattr(self,'show_crystal_axes',False))
+        camera=self.camera.snapshot();value=self.frame_document();d,part=value if isinstance(value,tuple) else (value,None);d=dict(d,style=dict(d['style'],numbering=self.numbering));revision=(self.scene_revision,part);key=(revision,camera,size,self.numbering,tuple(d['selected']),tuple(d['host_selected']),getattr(self,'show_crystal_axes',False),self.show_world_axes)
         if key==self.frame_key and (self.backend=='gpu' or self.image is not None):self.framePrepared.emit();return
         if key==self.pending and (self.backend=='gpu' or not self.worker.idle()):return
         self.pending=key;self.view_revision+=1;self.render_requests+=1;self.preparationStarted.emit()
@@ -118,6 +134,7 @@ class SceneViewport(MolecularViewport):
         super().fallback(error)
         if self.document is not None:self.prepare()
     def mousePressEvent(self,event):
+        if self.scalar_readout:self.scalar_readout.leave()
         self.setFocus();button={Qt.MouseButton.LeftButton:1,Qt.MouseButton.MiddleButton:2,Qt.MouseButton.RightButton:3}.get(event.button())
         if button is not None:
             mods=event.modifiers();self.input.press(event.position().x(),event.position().y(),button,bool(mods&Qt.KeyboardModifier.ControlModifier),bool(mods&Qt.KeyboardModifier.ShiftModifier),bool(mods&Qt.KeyboardModifier.AltModifier))
@@ -125,11 +142,26 @@ class SceneViewport(MolecularViewport):
         self.toolbar.follow_cursor(event.position())
         if self.input.button is not None:
             mods=event.modifiers();self.input.move(event.position().x(),event.position().y(),bool(mods&Qt.KeyboardModifier.ControlModifier),bool(mods&Qt.KeyboardModifier.ShiftModifier),bool(mods&Qt.KeyboardModifier.AltModifier));self.cameraChanged.emit()
-        else:self.sceneHovered.emit((event.position().x(),event.position().y()))
+        else:
+            x,y=event.position().x(),event.position().y()
+            if self.scalar_readout:self.scalar_readout.move(x,y)
+            self.sceneHovered.emit((x,y))
     def mouseReleaseEvent(self,event):
         button={Qt.MouseButton.LeftButton:1,Qt.MouseButton.MiddleButton:2,Qt.MouseButton.RightButton:3}.get(event.button())
         if button is not None:self.input.release(event.position().x(),event.position().y(),button)
-    def wheelEvent(self,event):self.input.wheel(event.angleDelta().y()/120);self.cameraChanged.emit()
+        if self.scalar_readout and self.rect().contains(event.position().toPoint()):self.scalar_readout.move(event.position().x(),event.position().y())
+    def wheelEvent(self,event):
+        self.input.wheel(event.angleDelta().y()/120);self.cameraChanged.emit()
+        if self.scalar_readout:self.scalar_readout.move(event.position().x(),event.position().y())
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        if self.scalar_readout:self.scalar_readout.place()
+    def leaveEvent(self,event):
+        if self.scalar_readout:self.scalar_readout.leave()
+        super().leaveEvent(event)
+    def hideEvent(self,event):
+        if self.scalar_readout:self.scalar_readout.leave()
+        super().hideEvent(event)
     def native_click(self,x,y):
         if self.scene_picker:self.sceneClicked.emit((x,y));return
         from fglab_core.camera import pick_atom
@@ -164,7 +196,8 @@ class SceneViewport(MolecularViewport):
         else:super().keyPressEvent(event)
     def complete_scene(self):
         d=copy.deepcopy(self.document);value=self.frame_document();frame=value[0] if isinstance(value,tuple) else value;d['world_lines']=copy.deepcopy(frame['world_lines']);d['world_labels']=copy.deepcopy(frame['world_labels']);d['camera']=self.camera.snapshot();d['size']=(self.width(),self.height());d['style']['numbering']=self.numbering;return d
-    def idle(self):return super().idle() and (not hasattr(self,'exporter') or self.exporter.idle())
+    def idle(self):return super().idle() and (not hasattr(self,'exporter') or self.exporter.idle()) and (self.scalar_readout is None or self.scalar_readout.worker.idle())
     def release_renderer(self):
+        if self.scalar_readout:self.scalar_readout.close()
         if hasattr(self,'exporter'):self.exporter.shutdown()
         super().release_renderer()

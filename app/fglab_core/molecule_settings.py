@@ -1,5 +1,5 @@
 """Stdlib-only single-molecule settings; quantum modules load in workers."""
-from dataclasses import dataclass,asdict
+from dataclasses import dataclass,asdict,field
 from pathlib import Path
 import math,os
 from .models import InputError,integer_value
@@ -67,6 +67,7 @@ class MoleculeSettings:
     field_step_au:float=.001
     frequency_scale:float=1.
     frequency_scale_auto:bool=True
+    frequency_scale_mode:str=''
     thermochemistry_scale:float=1.
     frequency_method:str='analytic'
     ir_thermochemistry:bool=False
@@ -263,6 +264,7 @@ class MoleculeSettings:
     epr_max_lines:int=100000
     output:str=''
     project_name:str=''
+    orca_defaults:list=field(default_factory=list)
     def to_dict(self):return asdict(self)
     @property
     def optimize(self):
@@ -273,6 +275,8 @@ class MoleculeSettings:
         from .docking import checked_xyz
         from .interaction import checked_state
         checked_xyz(molecule.elements,molecule.xyz)
+        from .orca_defaults import clean
+        clean(self, MoleculeSettings())
         from .geometry_constraints import parse as parse_constraints
         restrictions=parse_constraints(self.geometry_constraints,len(molecule.elements))
         if self.optimize and self.opt_coordsys=='cartesian' and any(r['type']!='C' for r in restrictions):raise InputError('Ограничения B/A/D требуют внутренних координат оптимизации ORCA; выберите redundant.')
@@ -295,7 +299,8 @@ class MoleculeSettings:
         from .orca_input import identity
         identity(self)
         from .orca_input import scf_options
-        _,self.scf_maxiter=scf_options(self)
+        _,limit=scf_options(self)
+        if limit is not None:self.scf_maxiter=limit
         if self.solvation_model not in ('cpcm','smd','cosmo'):raise InputError('Модель среды: CPCM, SMD, COSMO.')
         for key in ('functional','basis'):
             value=str(getattr(self,key)).strip().lower()
@@ -304,7 +309,8 @@ class MoleculeSettings:
         from .catalog import method_name,basis_name
         self.functional=method_name(self.functional);self.basis=basis_name(self.basis)
         if self.density_grid not in ('fine','ultrafine'):raise InputError('Выберите сетку SCF.')
-        if self.solvent not in SOLVENTS:raise InputError('Выберите газовую фазу или растворитель из списка PCM.')
+        from .orca_solvents import resolve as resolve_solvent
+        resolve_solvent(self.solvent,self.solvation_model)
         for key in ('optimize_uv','tda','pes_relaxed','adiabatic'):
             if not isinstance(getattr(self,key),bool):raise InputError(key+': требуется true/false.')
         if self.optimize_geometry is not None and not isinstance(self.optimize_geometry,bool):raise InputError('Оптимизация геометрии: требуется true/false.')

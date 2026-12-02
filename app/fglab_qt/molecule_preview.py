@@ -13,7 +13,7 @@ from .qt_state import field
 class MoleculePreview(QWidget):
     framePrepared=Signal()
     def __init__(self,parent,app,compact_toolbar=False,toolbar_parent=None,external_view=None):
-        super().__init__(parent);self.app=app;self.gl_view=None;self.molecule=None;self.origin=np.zeros(3);self.xyz=np.empty((0,3));self.bonds=np.empty((0,2),int);self.scene=MolecularScene();self.selected=[];self.groups={};self.parts=None;self.iso=None;self.colored_surface=None;self.surface_normals=None;self.surface_scalar=None;self.surface_style='solid';self.surface_display='transparent';self.surface_alpha=.65;self.surface_blur=0.;self.molecule_style='ball_stick';self.atom_scale=1.;self.hide_hydrogens=False;self.atom_colors=None;self.dipole=None;self.vector_mesh=None;self.world_lines=None;self.world_labels=[];self.extra_world_lines=None;self.extra_world_labels=[];self.network_layer=None;self.network_radius_scale=1.;self.network_component='total_kjmol';self.show_crystal_axes=False;self.crystal_context=None;self.crystal_provider=None;self.crystal_scope={'scope':'molecule','repeats':[1,1,1],'radius':8.};self.visible_instances=[];self.picking=False;self.on_pick=None;self.on_drag=None;self.on_rotate=None;self.on_view_key=None;self.potential_provider=None;self.drawing_extras=None;self.information_provider=None;self.network_information_provider=None;self.network_parameters_provider=None;self.iso_provider=None;self.hirshfeld_active=False;self.seamless_surfaces=False;self.uniform_surface_phase=None;self.selection_labels=True
+        super().__init__(parent);self.app=app;self._drawing_source=0;self.gl_view=None;self.molecule=None;self.origin=np.zeros(3);self.xyz=np.empty((0,3));self.bonds=np.empty((0,2),int);self.scene=MolecularScene();self.selected=[];self.groups={};self.parts=None;self.surface_probe=None;self.iso=None;self.colored_surface=None;self.surface_normals=None;self.surface_scalar=None;self.surface_style='solid';self.surface_display='transparent';self.surface_alpha=.65;self.surface_blur=0.;self.molecule_style='ball_stick';self.atom_scale=1.;self.hide_hydrogens=False;self.atom_colors=None;self.dipole=None;self.vector_mesh=None;self.world_lines=None;self.world_labels=[];self.extra_world_lines=None;self.extra_world_labels=[];self.network_layer=None;self.network_radius_scale=1.;self.network_component='total_kjmol';self.show_crystal_axes=False;self.crystal_context=None;self.crystal_provider=None;self.crystal_scope={'scope':'molecule','repeats':[1,1,1],'radius':8.};self.visible_instances=[];self.picking=False;self.on_pick=None;self.on_drag=None;self.on_rotate=None;self.on_view_key=None;self.potential_provider=None;self.drawing_extras=None;self.information_provider=None;self.network_information_provider=None;self.network_parameters_provider=None;self.iso_provider=None;self.hirshfeld_active=False;self.seamless_surfaces=False;self.uniform_surface_phase=None;self.selection_labels=True
         self.numbering=field(False,self);self.numbering.changed.connect(lambda *args:self.redraw());self.view=external_view if external_view is not None else SceneViewport(self,getattr(app,'preferences',{}));QVBoxLayout(self).setContentsMargins(0,0,0,0);
         if external_view is None:self.layout().addWidget(self.view)
         self._snapshot_timer=QTimer(self);self._snapshot_timer.setSingleShot(True)
@@ -23,15 +23,17 @@ class MoleculePreview(QWidget):
         self.external_view=external_view;self.plot=self.view;self.camera=self.view.camera;self.toolbar=self.view.toolbar;self.hint=QLabel(self);self.hint.hide();self.view.scene_picker=True;self.view.sceneClicked.connect(self.pick_gl);self.view.framePrepared.connect(self.framePrepared);self.view.drawing_requested=self.drawing;self.view.export_requested=self.save_png;self.worker=LatestWorker(self);self.worker.ready.connect(self._prepared);self.worker.failed.connect(self._snapshot_failed);self.crystal_reader=LatestWorker(self);self.crystal_reader.ready.connect(self._crystal_ready);self.crystal_reader.failed.connect(lambda error:self.app.log('Кристалл: '+str(error)));self._crystal_signature=None;self._revision=0;self.numbering.set(self.view.numbering);self.view.numberingChanged.connect(self.numbering.set);self.view.input.on_drag=self.geometry_drag;self.view.input.on_rotate=self.geometry_rotate;self.view.input.on_focus=self.focus_at;self.view.installEventFilter(self)
         if self.view.gl:self.view.gl.installEventFilter(self)
         self.view.fit_callback=self.fit_view;self.toolbar.set_view=self.set_view;self.view.sceneHovered.connect(lambda point:self.hover_scene(*point))
-    def show(self,molecule=None,preserve_view=None,bonds=None,groups=None,parts=None,origin=None):
+    def show(self,molecule=None,preserve_view=None,bonds=None,groups=None,parts=None,origin=None,*,retain_drawing=False):
         if molecule is None:return super().show()
         from fglab_core.docking import find_bonds
         same=self.molecule is not None and self.molecule.elements==molecule.elements;preserve=same if preserve_view is None else bool(preserve_view and self.molecule is not None)
+        if not retain_drawing and self.molecule is not None:
+            self.invalidate_drawing()
         if not preserve:self.origin=np.asarray(molecule.xyz.mean(0) if origin is None else origin,float).copy();self.selected=[]
         self.molecule=molecule;self.xyz=np.asarray(molecule.xyz)-self.origin;self.bonds=np.asarray(find_bonds(molecule.elements,molecule.xyz) if bonds is None else bonds,int).reshape(-1,2);self.groups=groups if groups is not None else self.connected_groups();self.parts=[]
         for elements,points,bb,pose in parts or ():
             pose=np.asarray(pose,float).copy();pose[:3,3]-=self.origin;self.parts.append((list(elements),np.asarray(points,float).copy(),np.asarray(bb,int).copy(),pose))
-        self.surface_scalar=None;self.surface_normals=None;self.surface_style='solid';self.uniform_surface_phase=None
+        self.surface_scalar=None;self.surface_probe=None;self.surface_normals=None;self.surface_style='solid';self.uniform_surface_phase=None
         self.front_surface_only=False;self.saved_surface_id=None;self.scene.set_guest(molecule.elements,self.xyz,self.bonds,self.selected);self.iso=None;self.colored_surface=None;self.scene.set_isosurfaces([],[]);self.scene.custom_mesh=None;self.scene.dipole=None;self.dipole=None
         if not preserve:self.camera.fit(self.xyz,max(.1,self.view.width()/max(1,self.view.height())))
         self._initial_view=self.camera.snapshot();self._awaiting_first_surface=not preserve;self.refresh_appearance();self._detect_crystal(molecule)
@@ -63,7 +65,7 @@ class MoleculePreview(QWidget):
         callback=getattr(self,'on_crystal_scope',None)
         if callback:callback()
         else:
-            molecule,bonds,groups,members=geometry(crystal,index,return_instances=True,**self.crystal_scope);self.visible_instances=members;self.show(molecule,bonds=bonds,groups=groups,preserve_view=True)
+            molecule,bonds,groups,members=geometry(crystal,index,return_instances=True,**self.crystal_scope);self.visible_instances=members;self.show(molecule,bonds=bonds,groups=groups,preserve_view=True,retain_drawing=True)
         self.crystal_context=crystal,index
         from .scientific_drawing import crystal_controls
         self.crystal_provider=lambda body:crystal_controls(self,body)
@@ -76,7 +78,7 @@ class MoleculePreview(QWidget):
         self._external_active=True;self.view.scene_picker=True;self.view.drawing_requested=self.drawing;self.view.export_requested=self.save_png;self.view.fit_callback=self.fit_view;self.view.toolbar.set_view=self.set_view;self.view.input.on_drag=self.geometry_drag;self.view.input.on_rotate=self.geometry_rotate;self.view.input.on_focus=self.focus_at
     def deactivate(self):
         if self.external_view is None:return
-        self._external_active=False;self._snapshot_timer.stop();self.worker.cancel();self.view.scene_picker=False
+        self.invalidate_drawing();self._external_active=False;self._snapshot_timer.stop();self.worker.cancel();self.view.scene_picker=False
         if self._external_callbacks:
             self.view.drawing_requested,self.view.export_requested,self.view.fit_callback,self.view.toolbar.set_view,self.view.input.on_drag,self.view.input.on_rotate,self.view.input.on_focus=self._external_callbacks
     def set_render_enabled(self,on):
@@ -120,10 +122,10 @@ class MoleculePreview(QWidget):
         if self._snapshot_wait:self.view.memoryStatusChanged.emit('');self._snapshot_wait=0
         self.view.bind_document(document);self.view.numbering=self.numbering.get();self._applied_revision=revision
     def clear(self,retain_backend=True):
-        self.front_surface_only=False;self.saved_surface_id=None
+        self.invalidate_drawing();self.front_surface_only=False;self.saved_surface_id=None
         self._snapshot_timer.stop();self._render_dirty=False
         if self._snapshot_wait:self._snapshot_wait=0;self.view.memoryStatusChanged.emit('')
-        self.worker.cancel();self.crystal_reader.cancel();self._crystal_signature=None;self.crystal_context=None;self.crystal_provider=None;self.show_crystal_axes=False;self.visible_instances=[];self._revision+=1;self.molecule=None;self.selected=[];self.groups={};self.iso=None;self.colored_surface=None;self.surface_scalar=None;self.vector_mesh=None;self.dipole=None;self.world_lines=None;self.world_labels=[];self.extra_world_lines=None;self.scene=MolecularScene();self.scene.camera=self.camera;self.view.clear()
+        self.worker.cancel();self.crystal_reader.cancel();self._crystal_signature=None;self.crystal_context=None;self.crystal_provider=None;self.show_crystal_axes=False;self.visible_instances=[];self._revision+=1;self.molecule=None;self.selected=[];self.groups={};self.iso=None;self.colored_surface=None;self.surface_scalar=None;self.surface_probe=None;self.vector_mesh=None;self.dipole=None;self.world_lines=None;self.world_labels=[];self.extra_world_lines=None;self.scene=MolecularScene();self.scene.camera=self.camera;self.view.clear()
     def prepare_frame(self):
         callback=getattr(self,'on_prepare_frame',None)
         if callback:callback()
@@ -143,6 +145,12 @@ class MoleculePreview(QWidget):
         if hit is None:self.set_selection([]);return
         if self.picking and self.on_pick:self.on_pick(hit)
         else:self.set_selection([i for i in self.selected if i!=hit] if hit in self.selected else self.selected+[hit])
+    def drawing_context(self):return self._drawing_source
+    def invalidate_drawing(self):
+        self._drawing_source+=1
+        window=getattr(self,'drawing_window',None)
+        if window is not None and isValid(window) and not window._committing:window.abandon()
+
     def drawing(self):
         from .scientific_drawing import show_drawing
         return show_drawing(self)
@@ -152,7 +160,7 @@ class MoleculePreview(QWidget):
     def export_png(self,file):self.view.exporter.start(file)
     def idle(self):return not self._snapshot_timer.isActive() and self.worker.idle() and self.crystal_reader.idle() and self.view.idle()
     def dispose(self):
-        self._snapshot_timer.stop();self.worker.close();self.crystal_reader.close()
+        self.invalidate_drawing();self._snapshot_timer.stop();self.worker.close();self.crystal_reader.close()
         if self.external_view is None:self.view.worker.close();self.view.release_renderer()
     def closeEvent(self,event):self.dispose();super().closeEvent(event)
     def default_hint(self):self.hint.hide()
@@ -176,7 +184,7 @@ class MoleculePreview(QWidget):
         if self.molecule is None:return
         import numpy as np
         self.iso=(np.asarray(positive).reshape(-1,3,3)-self.origin,np.asarray(negative).reshape(-1,3,3)-self.origin,alpha)
-        self.colored_surface=None;self.uniform_surface_phase=None;self.surface_normals=normals;self.surface_scalar=None
+        self.colored_surface=None;self.uniform_surface_phase=None;self.surface_normals=normals;self.surface_scalar=None;self.surface_probe=None
         if self.gl_view:
             try:self.gl_view.current();self.gl_view.scene.custom_mesh=None;self.gl_view.scene.set_isosurfaces(*self.iso,normals=normals)
             except Exception as error:self.failed(error)
@@ -197,10 +205,10 @@ class MoleculePreview(QWidget):
         from fglab_core.view_layers import sync_layers
         v=np.asarray(vectors,float);a=self.molecule.xyz if origins is None else np.asarray(origins,float);scale=float(multiplier)
         if v.shape!=self.molecule.xyz.shape or a.shape!=v.shape or not np.isfinite(v).all() or not np.isfinite(a).all() or not np.isfinite(scale) or not 0<=scale<=100:raise ValueError('Некорректные векторы смещения или множитель.')
-        from fglab_core.dipole_display import mesh
+        from fglab_core.render_mesh import arrow_mesh
         key=(tuple(a.ravel()),tuple((v*scale).ravel()),tuple(np.asarray(self.origin if self.origin is not None else [0,0,0])))
         if getattr(self,'_vector_key',None)!=key:
-            origin=np.asarray(self.origin if self.origin is not None else [0,0,0]);packets=[mesh((start-origin,start-origin+d)) for start,d in zip(a,v*scale) if np.linalg.norm(d)>1e-10]
+            origin=np.asarray(self.origin if self.origin is not None else [0,0,0]);packets=[arrow_mesh((start-origin,start-origin+d)) for start,d in zip(a,v*scale) if np.linalg.norm(d)>1e-10]
             self.vector_mesh=tuple(np.concatenate([p[k] for p in packets]) for k in range(3)) if packets else (np.empty((0,3,3)),np.empty((0,3,4)),np.empty((0,3,3)));self._vector_key=key
         self.extra_world_lines=None
         sync_layers(self)
@@ -216,9 +224,10 @@ class MoleculePreview(QWidget):
         elif hasattr(self,'scene'):self.scene.set_dipole(self.dipole)
         self.redraw()
 
-    def set_colored_surface(self,triangles,colors,normals=None,style='solid',uniform_phase=None):
+    def set_colored_surface(self,triangles,colors,normals=None,style='solid',uniform_phase=None,*,scalar=None,probe=None):
         import numpy as np
         from fglab_core.surface_mesh import vertex_rgba
+        self.surface_scalar=scalar;self.surface_probe=probe
         self.uniform_surface_phase=uniform_phase
         tri=np.asarray(triangles).reshape(-1,3,3)-self.origin
         c=vertex_rgba(colors,len(tri)) if np.asarray(colors).ndim==3 else np.asarray(colors).reshape(-1,4)
@@ -237,11 +246,13 @@ class MoleculePreview(QWidget):
                not self.gl_view and not len(getattr(self.scene,'planes',())))
         self.front_surface_only=False;self.saved_surface_id=None
         if empty:return
-        self.iso=None;self.colored_surface=None;self.surface_normals=None;self.uniform_surface_phase=None;self.surface_scalar=None
+        self.iso=None;self.colored_surface=None;self.surface_normals=None;self.uniform_surface_phase=None;self.surface_scalar=None;self.surface_probe=None
         if self.gl_view:
             self.gl_view.current();self.gl_view.scene.set_isosurfaces([],[]);self.gl_view.scene.custom_mesh=None
         elif hasattr(self,'scene'):self.scene.set_isosurfaces([],[])
         self.redraw()
+        window=getattr(self,'drawing_window',None)
+        if window is not None and isValid(window):window.refreshed_surface()
 
     def _fit_first_surface(self):
         if getattr(self,'_awaiting_first_surface',False):

@@ -8,7 +8,7 @@ import os
 from PySide6.QtCore import Qt,QTimer,QSize,Signal,QSignalBlocker
 from PySide6.QtWidgets import QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QToolButton, QStackedWidget, QStackedLayout, QTreeWidget, QTreeWidgetItem, QMenu, QDialog, QComboBox, QDialogButtonBox, QFormLayout, QPushButton
 from fglab_qt.message_boxes import MessageBox as QMessageBox
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon,QShortcut,QKeySequence
 from PySide6.QtSvgWidgets import QSvgWidget
 from .drawing_workspace import DrawingWorkspace
 from .geometry_workspace import GeometryWorkspace
@@ -59,12 +59,8 @@ class MainWindow(QMainWindow):
         menu=ProjectMenu(self,self.menu_button);self.project_menu=menu
         menu.addAction('Новый проект',self.new_project);menu.addAction('Открыть проект…',self.open_project)
         menu.addAction('Содержимое проекта',self.show_contents);menu.addAction('Сохранить проект',self.save_project);menu.addAction('Сохранить проект как…',self.save_project_as);menu.addAction('Переименовать проект…',self.rename_project);menu.addSeparator()
-        menu.addAction('Руководство').setEnabled(False)
-        menu.addAction('Настройки',self.settings)
-        if os.environ.get('FGLAB_ENABLE_DIAGNOSTICS') == '1':
-            menu.addAction('Тест интерфейса…',self.test_interface)
-            self.performance_action=menu.addAction('Тест производительности…',self.test_performance)
-        menu.addAction('О программе',self.about);menu.addSeparator();menu.addAction('Выход',self.close)
+        menu.addAction('Руководство',self.show_manual);menu.addAction('Настройки',self.settings);self.interface_test_action=menu.addAction('Тест интерфейса…',self.test_interface);self.performance_action=menu.addAction('Тест производительности…',self.test_performance);menu.addAction('О программе',self.about);menu.addSeparator();menu.addAction('Выход',self.close)
+        self.manual_shortcut=QShortcut(QKeySequence('F1'),self);self.manual_shortcut.activated.connect(self.show_manual)
         self.menu_button.clicked.connect(self.toggle_project_menu)
         outer.addWidget(self.header)
         from .interaction import ShellBody
@@ -266,9 +262,18 @@ class MainWindow(QMainWindow):
         edits=self.preferences.get('gui_colors') or {}
         for target,role in (('headerButton','raised'),('headerBorder','outline'),('headerButtonBorder','outline')):
             if role in edits:p[target]=p[role]
-        self.header.setObjectName('appHeader');style(self.header,f"QWidget#appHeader {{background:{p['header']};border-bottom:1px solid {p['headerBorder']};}}")
-        style(self.route_label,f"color:{p['wordmark']};background:transparent;font-weight:600;")
-        self._header_ink=p['wordmark'];self.update_nav_toggle()
+        from fglab_core.gui_themes import readable
+        from PySide6.QtGui import QPalette,QColor
+        # A styled QWidget can briefly expose the inherited light Window brush
+        # during palette propagation. Keep both its base fill and CSS explicit.
+        header=p['header']
+        header_ink=readable(p['wordmark'],header)
+        surface=QPalette(self.header.palette())
+        surface.setColor(QPalette.ColorRole.Window,QColor(header))
+        self.header.setPalette(surface);self.header.setAutoFillBackground(True)
+        self.header.setObjectName('appHeader');style(self.header,f"QWidget#appHeader {{background:{header};border-bottom:1px solid {p['headerBorder']};}}")
+        style(self.route_label,f"color:{header_ink};background:transparent;font-weight:600;")
+        self._header_ink=readable(p['ink'],p['headerButton']);self.update_nav_toggle()
         self.sidebar.setObjectName('appSidebar')
         nav=p
         style(self.sidebar,f"QWidget#appSidebar {{background:{nav['sidebar']};border-right:1px solid {nav['navBorder']};}}")
@@ -291,7 +296,7 @@ class MainWindow(QMainWindow):
         for studio in self.plot_windows:
             if not studio.closed:studio.set_theme(p)
         if hasattr(self,'brand'):
-            self.brand.set_colors(p['wordmark'],p['wordmarkAccent'])
+            self.brand.set_colors(header_ink,readable(p['wordmarkAccent'],header))
         for state in self.readiness.values():state.key=state.layout_key=state.frame_key=None
         style(self.local_label,f"border:0;background:transparent;color:{p['indicatorInk']};padding:0px;font-size:12px;");style(self.server_label,f"border:0;background:transparent;color:{p['indicatorInk']};padding:0px;font-size:12px;")
         self.caption_colors(p)
@@ -660,6 +665,10 @@ class MainWindow(QMainWindow):
         from PySide6.QtWidgets import QInputDialog
         current=str(self.surface.values['project_name']);value,accepted=QInputDialog.getText(self,'Название проекта','Название',text=current)
         if accepted and value.strip():self.surface.values['project_name']=value.strip();self.schedule_autosave()
+    def show_manual(self):
+        from fglab_core.manual import open_manual
+        try:open_manual(self.root_path)
+        except (OSError,RuntimeError) as error:QMessageBox.warning(self,'Руководство',str(error))
     def _project_operation(self,kind,operation):
         if self._project_switching:return
         if kind in ('new','open') and not self.plot_workspace.allow_leave(lambda:self._project_operation(kind,operation)):return
